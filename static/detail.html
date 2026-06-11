@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Report Detail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-left">
+                <a href="/static/index.html" class="navbar-title">Bug Reports</a>
+                <span id="mode-badge" class="mode-badge"></span>
+            </div>
+            <div class="navbar-right">
+                <span id="user-name-display" class="user-name"></span>
+                <button id="theme-toggle-btn" class="theme-toggle" title="Toggle theme">
+                    <span id="theme-icon">☀️</span>
+                </button>
+                <a href="/static/index.html" class="btn btn-text">Back to List</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Loading State -->
+        <div id="loading-state" style="text-align: center; padding: 48px;">
+            <p class="text-muted">Loading...</p>
+        </div>
+
+        <!-- Detail Container (hidden initially) -->
+        <div id="detail-container" class="hidden">
+            <!-- Bug Details -->
+            <div class="section" style="margin-bottom: 24px;">
+                <div class="flex justify-between items-center mb-6">
+                    <div style="flex: 1;">
+                        <h1 id="bug-title" class="page-title" style="margin-bottom: 12px;"></h1>
+                        <div class="flex gap-2">
+                            <span id="bug-severity" class="badge"></span>
+                            <span id="bug-status" class="badge"></span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <a id="edit-btn" href="#" class="btn btn-secondary">Edit</a>
+                        <button id="delete-btn" class="btn btn-secondary" style="color: #dc2626; border-color: #dc2626;">Delete</button>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 24px;">
+                    <div>
+                        <div class="form-label">Description</div>
+                        <p id="bug-description" style="color: var(--text-primary); white-space: pre-wrap; line-height: 1.6;"></p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding-top: 20px; border-top: 1px solid var(--border-primary);">
+                        <div>
+                            <div class="form-label">Assigned To</div>
+                            <p id="bug-assigned" style="color: var(--text-primary);"></p>
+                        </div>
+                        <div>
+                            <div class="form-label">Created At</div>
+                            <p id="bug-created" style="color: var(--text-primary);"></p>
+                        </div>
+                        <div>
+                            <div class="form-label">Last Updated</div>
+                            <p id="bug-updated" style="color: var(--text-primary);"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail -->
+            <div class="section">
+                <h2 class="section-title" style="margin-bottom: 20px;">Status Change History</h2>
+                <div id="audit-trail" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Audit entries will be inserted here -->
+                </div>
+                
+                <!-- Empty State for Audit Trail -->
+                <div id="audit-empty" class="hidden" style="text-align: center; padding: 32px; color: var(--text-secondary);">
+                    No status changes recorded yet.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/session.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/bugDetail.js"></script>
+    <script>
+        // Simple navbar update with theme toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = Session.get();
+            if (session) {
+                document.getElementById('user-name-display').textContent = `Hello, ${session.name}`;
+                const badge = document.getElementById('mode-badge');
+                badge.textContent = session.mode === 'tester' ? 'Tester' : 'Developer';
+            }
+            
+            // Setup theme toggle
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            function updateThemeIcon() {
+                if (Theme.isDark()) {
+                    themeIcon.textContent = '🌙';
+                } else {
+                    themeIcon.textContent = '☀️';
+                }
+            }
+            
+            themeToggleBtn.addEventListener('click', () => {
+                Theme.toggle();
+                updateThemeIcon();
+            });
+            
+            updateThemeIcon();
+        });
+    </script>
+</body>
+</html>

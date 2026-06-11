@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Bug Report Management Tool</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="landing-container">
+        <div class="landing-card">
+            <h1 class="landing-title">Welcome</h1>
+            <p class="landing-subtitle">Bug Report Management Tool</p>
+
+            <!-- Error Messages -->
+            <div id="error-message" class="hidden message message-error mb-6">
+                <p></p>
+            </div>
+
+            <form id="landing-form">
+                <!-- Name Input -->
+                <div class="form-group">
+                    <label for="user-name" class="form-label">
+                        Your name <span style="color: #dc2626;">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="user-name" 
+                        required
+                        maxlength="100"
+                        class="input"
+                        placeholder="John Doe"
+                    >
+                    <div class="flex justify-between mt-2">
+                        <span class="text-small text-muted">Required, max 100 characters</span>
+                        <span id="name-count" class="text-small text-muted">0/100</span>
+                    </div>
+                </div>
+
+                <!-- Mode Selection -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Select your mode <span style="color: #dc2626;">*</span>
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="mode" value="tester" required>
+                            <div>
+                                <div class="radio-option-title">Tester</div>
+                                <div class="radio-option-description">Create, edit, and delete your own bug reports</div>
+                            </div>
+                        </label>
+                        
+                        <label class="radio-option">
+                            <input type="radio" name="mode" value="developer" required>
+                            <div>
+                                <div class="radio-option-title">Developer</div>
+                                <div class="radio-option-description">View bugs assigned to you and update their status</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Theme Selection -->
+                <div class="form-group">
+                    <label class="form-label">
+                        Choose your theme <span style="color: #dc2626;">*</span>
+                    </label>
+                    <div class="theme-selection">
+                        <div class="theme-card" data-theme="light">
+                            <div class="theme-preview">
+                                <div class="theme-preview-bar"></div>
+                                <div class="theme-preview-text"></div>
+                                <div class="theme-preview-text"></div>
+                            </div>
+                            <div class="theme-label">
+                                Light
+                                <span class="theme-checkmark">✓</span>
+                            </div>
+                        </div>
+                        <div class="theme-card" data-theme="dark">
+                            <div class="theme-preview">
+                                <div class="theme-preview-bar"></div>
+                                <div class="theme-preview-text"></div>
+                                <div class="theme-preview-text"></div>
+                            </div>
+                            <div class="theme-label">
+                                Dark
+                                <span class="theme-checkmark">✓</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;" disabled>
+                    Enter App
+                </button>
+            </form>
+
+            <p style="text-align: center; margin-top: 24px; font-size: 13px; color: var(--text-secondary);">
+                Your preferences can be changed anytime from the navbar
+            </p>
+        </div>
+    </div>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/session.js"></script>
+    <script src="/static/js/landing.js"></script>
+</body>
+</html>

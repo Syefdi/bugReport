@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Report Management Tool</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-left">
+                <a href="/static/index.html" class="navbar-title">Bug Reports</a>
+                <span id="mode-badge" class="mode-badge"></span>
+            </div>
+            <div class="navbar-right">
+                <span id="user-name-display" class="user-name"></span>
+                <button id="theme-toggle-btn" class="theme-toggle" title="Toggle theme">
+                    <span id="theme-icon">☀️</span>
+                </button>
+                <button id="switch-mode-btn" class="btn btn-secondary">Switch Mode</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 id="page-title" class="page-title">Bug Reports</h1>
+        </div>
+
+        <!-- Dashboard Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Open</div>
+                <div id="stat-open" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">In Progress</div>
+                <div id="stat-in-progress" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Resolved</div>
+                <div id="stat-resolved" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Critical</div>
+                <div id="stat-critical" class="stat-value">0</div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Filters</h2>
+                <div class="section-actions">
+                    <button id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+                    <a href="/static/create.html" class="btn btn-primary">Create New Bug</a>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="form-group">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Search by title or description..." 
+                    maxlength="200"
+                    class="input"
+                >
+            </div>
+
+            <!-- Filters -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 20px;">
+                <!-- Severity Filter -->
+                <div>
+                    <div class="form-label">Severity</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Low" class="severity-filter" checked>
+                            <span>Low</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Medium" class="severity-filter" checked>
+                            <span>Medium</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="High" class="severity-filter" checked>
+                            <span>High</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Critical" class="severity-filter" checked>
+                            <span>Critical</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <div class="form-label">Status</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Open" class="status-filter" checked>
+                            <span>Open</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="In Progress" class="status-filter" checked>
+                            <span>In Progress</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Resolved" class="status-filter" checked>
+                            <span>Resolved</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button id="clear-filters-btn" class="btn btn-text">Clear Filters</button>
+        </div>
+
+        <!-- Bug List Table -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th data-sort="title">Title <span class="sort-indicator">↕</span></th>
+                        <th data-sort="severity">Severity <span class="sort-indicator">↕</span></th>
+                        <th data-sort="status">Status <span class="sort-indicator">↕</span></th>
+                        <th data-sort="assigned_to">Assigned To <span class="sort-indicator">↕</span></th>
+                        <th data-sort="created_at">Created At <span class="sort-indicator">↕</span></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bug-list-body">
+                    <!-- Bug rows will be inserted here dynamically -->
+                </tbody>
+            </table>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden" style="text-align: center; padding: 48px 24px; color: var(--text-secondary);">
+                <p>No bug reports found.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mode Switch Modal -->
+    <div id="mode-switch-modal" class="hidden modal-overlay">
+        <div class="modal">
+            <h3 class="modal-title">Switch Mode</h3>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="switch-mode" value="tester">
+                    <div>
+                        <div class="radio-option-title">Tester</div>
+                        <div class="radio-option-description">Create, edit, and delete your own bugs</div>
+                    </div>
+                </label>
+                
+                <label class="radio-option">
+                    <input type="radio" name="switch-mode" value="developer">
+                    <div>
+                        <div class="radio-option-title">Developer</div>
+                        <div class="radio-option-description">View bugs assigned to you and update status</div>
+                    </div>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button id="confirm-switch-btn" class="btn btn-primary" style="flex: 1;">Switch</button>
+                <button id="cancel-switch-btn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="message-container" style="position: fixed; top: 80px; right: 24px; z-index: 100;"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/session.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/navbar.js"></script>
+    <script src="/static/js/bugList.js"></script>
+    <script src="/static/js/export.js"></script>
+</body>
+</html>

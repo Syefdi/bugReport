@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Bug Report</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-left">
+                <a href="/static/index.html" class="navbar-title">Bug Reports</a>
+                <span id="mode-badge" class="mode-badge"></span>
+            </div>
+            <div class="navbar-right">
+                <span id="user-name-display" class="user-name"></span>
+                <button id="theme-toggle-btn" class="theme-toggle" title="Toggle theme">
+                    <span id="theme-icon">☀️</span>
+                </button>
+                <a href="/static/index.html" class="btn btn-text">Back to List</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Loading State -->
+        <div id="loading-state" style="text-align: center; padding: 48px;">
+            <p class="text-muted">Loading...</p>
+        </div>
+
+        <!-- Form Container (hidden initially) -->
+        <div id="form-container" class="hidden">
+            <div class="page-header">
+                <h1 class="page-title">Edit Bug Report</h1>
+            </div>
+
+            <div class="section" style="max-width: 800px;">
+                <!-- Error Messages -->
+                <div id="error-messages" class="hidden message message-error mb-6">
+                    <ul id="error-list" style="list-style: disc; padding-left: 20px;"></ul>
+                </div>
+
+                <form id="bug-form">
+                    <!-- Hidden Bug ID -->
+                    <input type="hidden" id="bug-id" name="bug_id">
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label for="title" class="form-label">
+                            Title <span style="color: #dc2626;">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title" 
+                            required
+                            maxlength="200"
+                            class="input"
+                            placeholder="Brief description of the bug"
+                        >
+                        <div class="flex justify-between mt-2">
+                            <span class="text-small text-muted">Maximum 200 characters</span>
+                            <span id="title-count" class="text-small text-muted">0/200</span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description" class="form-label">
+                            Description <span style="color: #dc2626;">*</span>
+                        </label>
+                        <textarea 
+                            id="description" 
+                            name="description" 
+                            required
+                            maxlength="5000"
+                            rows="6"
+                            class="textarea"
+                            placeholder="Detailed description of the bug"
+                        ></textarea>
+                        <div class="flex justify-between mt-2">
+                            <span class="text-small text-muted">Maximum 5000 characters</span>
+                            <span id="description-count" class="text-small text-muted">0/5000</span>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <!-- Severity -->
+                        <div class="form-group">
+                            <label for="severity" class="form-label">
+                                Severity <span style="color: #dc2626;">*</span>
+                            </label>
+                            <select id="severity" name="severity" required class="select">
+                                <option value="">-- Select --</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label for="status" class="form-label">
+                                Status <span style="color: #dc2626;">*</span>
+                            </label>
+                            <select id="status" name="status" required class="select">
+                                <option value="">-- Select --</option>
+                                <option value="Open">Open</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Assigned To -->
+                    <div class="form-group">
+                        <label for="assigned_to" class="form-label">
+                            Assigned To <span style="color: #dc2626;">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="assigned_to" 
+                            name="assigned_to" 
+                            required
+                            maxlength="100"
+                            class="input"
+                            placeholder="Name of person assigned to this bug"
+                        >
+                        <div class="flex justify-between mt-2">
+                            <span class="text-small text-muted">Maximum 100 characters</span>
+                            <span id="assigned-count" class="text-small text-muted">0/100</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3" style="margin-top: 32px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">
+                            Update Bug Report
+                        </button>
+                        <a href="/static/index.html" class="btn btn-secondary" style="flex: 1;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/session.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/bugForm.js"></script>
+    <script>
+        // Simple navbar update with theme toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = Session.get();
+            if (session) {
+                document.getElementById('user-name-display').textContent = `Hello, ${session.name}`;
+                const badge = document.getElementById('mode-badge');
+                badge.textContent = session.mode === 'tester' ? 'Tester' : 'Developer';
+            }
+            
+            // Setup theme toggle
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            function updateThemeIcon() {
+                if (Theme.isDark()) {
+                    themeIcon.textContent = '🌙';
+                } else {
+                    themeIcon.textContent = '☀️';
+                }
+            }
+            
+            themeToggleBtn.addEventListener('click', () => {
+                Theme.toggle();
+                updateThemeIcon();
+            });
+            
+            updateThemeIcon();
+        });
+    </script>
+</body>
+</html>
