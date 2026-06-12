@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.services.dashboard_service import DashboardService
 from app.schemas.bug_report import DashboardStatsResponse
+from app.dependencies import get_current_user
+from app.models.user import User
 
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -18,7 +20,10 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
     response_model=DashboardStatsResponse,
     summary="Get dashboard statistics"
 )
-def get_statistics(db: Session = Depends(get_db)):
+def get_statistics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     """
     Get aggregated bug report statistics
     

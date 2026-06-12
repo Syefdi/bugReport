@@ -1,14 +1,14 @@
 /**
  * Navbar Module
- * Handles navbar display, mode switching, and theme toggling
+ * Handles navbar display, mode switching, theme toggling, and logout
  */
 
 /**
  * Initialize navbar
  */
-function initNavbar() {
-    // Initialize session (will redirect to landing if no session)
-    const session = Session.init();
+async function initNavbar() {
+    // Initialize session (will redirect to login if not authenticated)
+    const session = await Session.init();
     if (!session) return;
 
     // Update navbar UI
@@ -26,12 +26,27 @@ function initNavbar() {
     document.getElementById('confirm-switch-btn').addEventListener('click', confirmModeSwitch);
     document.getElementById('cancel-switch-btn').addEventListener('click', closeModeSwitchModal);
 
+    // Setup logout button
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', handleLogout);
+    }
+
     // Close modal on background click
     document.getElementById('mode-switch-modal').addEventListener('click', (e) => {
         if (e.target.id === 'mode-switch-modal') {
             closeModeSwitchModal();
         }
     });
+}
+
+/**
+ * Handle logout
+ */
+async function handleLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        await Session.logout();
+    }
 }
 
 /**
@@ -62,7 +77,7 @@ function updateThemeIcon() {
  */
 function updateNavbarUI(session) {
     // Update user name display
-    document.getElementById('user-name-display').textContent = `Hello, ${session.name}`;
+    document.getElementById('user-name-display').textContent = `Hello, ${session.username}`;
 
     // Update mode badge and page title
     const modeBadge = document.getElementById('mode-badge');
@@ -141,3 +156,4 @@ function confirmModeSwitch() {
 if (document.getElementById('switch-mode-btn')) {
     document.addEventListener('DOMContentLoaded', initNavbar);
 }
+

@@ -18,7 +18,8 @@ class BugReportCreate(BaseModel):
     - severity: Valid enum value (Requirements 1.4, 12.3)
     - status: Valid enum value (Requirements 1.5, 12.4)
     - assigned_to: 1-100 characters (Requirements 1.6, 12.5, 12.8)
-    - reporter_name: 1-100 characters (Reporter's name)
+    
+    Note: reporter_name is automatically set from authenticated user
     """
     title: str = Field(
         ...,
@@ -45,12 +46,6 @@ class BugReportCreate(BaseModel):
         min_length=1,
         max_length=100,
         description="Person assigned to the bug (1-100 characters)"
-    )
-    reporter_name: str = Field(
-        ...,
-        min_length=1,
-        max_length=100,
-        description="Name of person who reported the bug (1-100 characters)"
     )
 
 
@@ -64,7 +59,8 @@ class BugReportUpdate(BaseModel):
     - severity: Valid enum value (Requirements 1.4, 12.3)
     - status: Valid enum value (Requirements 1.5, 12.4)
     - assigned_to: 1-100 characters (Requirements 1.6, 12.5, 12.8)
-    - reporter_name: 1-100 characters (Reporter's name)
+    
+    Note: reporter_name cannot be changed after creation
     """
     title: str = Field(
         ...,
@@ -91,12 +87,6 @@ class BugReportUpdate(BaseModel):
         min_length=1,
         max_length=100,
         description="Person assigned to the bug (1-100 characters)"
-    )
-    reporter_name: str = Field(
-        ...,
-        min_length=1,
-        max_length=100,
-        description="Name of person who reported the bug (1-100 characters)"
     )
 
 

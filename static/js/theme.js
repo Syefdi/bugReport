@@ -79,3 +79,16 @@ const Theme = {
 
 // Initialize theme immediately when script loads (before DOM ready)
 Theme.init();
+
+// Legacy helper functions for backward compatibility
+function getTheme() {
+    return Theme.get() || Theme.LIGHT;
+}
+
+function setTheme(theme) {
+    Theme.set(theme);
+}
+
+function toggleTheme() {
+    return Theme.toggle();
+}

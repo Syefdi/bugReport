@@ -218,6 +218,20 @@ h3 { font-size: 18px; }
     border-color: var(--accent-bg);
 }
 
+.btn-outlined {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-primary);
+    font-size: 13px;
+    padding: 6px 14px;
+}
+
+.btn-outlined:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+    border-color: var(--border-secondary);
+}
+
 .btn-text {
     background: transparent;
     color: var(--text-secondary);

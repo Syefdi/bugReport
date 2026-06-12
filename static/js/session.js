@@ -1,67 +1,83 @@
 /**
  * Session Management Module
- * Handles user session with localStorage
+ * Handles user authentication and session with API
  */
 
 const Session = {
     /**
-     * Initialize session - check if user has logged in
+     * Initialize session - check if user is authenticated
      * @returns {Object|null} Session data or null
      */
-    init() {
-        const sessionData = this.get();
-        
-        // If no session and not on landing page, redirect to landing
-        if (!sessionData && !window.location.pathname.includes('landing.html')) {
-            window.location.href = '/static/landing.html';
+    async init() {
+        // If on login or mode selection page, don't check auth
+        if (window.location.pathname.includes('login.html') || 
+            window.location.pathname.includes('mode-selection.html')) {
             return null;
         }
         
-        return sessionData;
-    },
-
-    /**
-     * Get session data from localStorage
-     * @returns {Object|null} Session data {name, mode, theme}
-     */
-    get() {
-        const data = localStorage.getItem('bugReportSession');
-        return data ? JSON.parse(data) : null;
-    },
-
-    /**
-     * Set session data in localStorage
-     * @param {string} name - User name
-     * @param {string} mode - User mode (tester or developer)
-     * @param {string} theme - Theme preference (light or dark)
-     */
-    set(name, mode, theme) {
-        const sessionData = {
-            name: name,
-            mode: mode,
-            theme: theme || 'light',
-            timestamp: new Date().toISOString()
-        };
-        localStorage.setItem('bugReportSession', JSON.stringify(sessionData));
-    },
-
-    /**
-     * Update mode only (keep name and theme)
-     * @param {string} mode - New mode (tester or developer)
-     */
-    updateMode(mode) {
-        const session = this.get();
-        if (session) {
-            session.mode = mode;
-            localStorage.setItem('bugReportSession', JSON.stringify(session));
+        // Check authentication with backend
+        try {
+            const response = await fetch('/api/auth/me', {
+                credentials: 'include'
+            });
+            
+            if (!response.ok) {
+                // Not authenticated, redirect to login
+                window.location.href = '/static/login.html';
+                return null;
+            }
+            
+            const userData = await response.json();
+            
+            // Store username
+            localStorage.setItem('username', userData.username);
+            
+            // Check if mode is set
+            const mode = localStorage.getItem('mode');
+            if (!mode) {
+                // No mode selected, redirect to mode selection
+                window.location.href = '/static/mode-selection.html';
+                return null;
+            }
+            
+            return {
+                username: userData.username,
+                mode: mode
+            };
+        } catch (error) {
+            console.error('Session check failed:', error);
+            window.location.href = '/static/login.html';
+            return null;
         }
     },
 
     /**
-     * Clear session data
+     * Logout user
      */
-    clear() {
-        localStorage.removeItem('bugReportSession');
+    async logout() {
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+        } catch (error) {
+            console.error('Logout failed:', error);
+        } finally {
+            // Clear local storage
+            localStorage.removeItem('username');
+            localStorage.removeItem('mode');
+            
+            // Redirect to login
+            window.location.href = '/static/login.html';
+        }
+    },
+
+    /**
+     * Update mode only
+     * @param {string} mode - New mode (tester or developer)
+     */
+    updateMode(mode) {
+        localStorage.setItem('mode', mode);
     },
 
     /**
@@ -69,8 +85,7 @@ const Session = {
      * @returns {boolean}
      */
     isTester() {
-        const session = this.get();
-        return session && session.mode === 'tester';
+        return localStorage.getItem('mode') === 'tester';
     },
 
     /**
@@ -78,17 +93,15 @@ const Session = {
      * @returns {boolean}
      */
     isDeveloper() {
-        const session = this.get();
-        return session && session.mode === 'developer';
+        return localStorage.getItem('mode') === 'developer';
     },
 
     /**
-     * Get current user name
+     * Get current username
      * @returns {string|null}
      */
-    getName() {
-        const session = this.get();
-        return session ? session.name : null;
+    getUsername() {
+        return localStorage.getItem('username');
     },
 
     /**
@@ -96,16 +109,7 @@ const Session = {
      * @returns {string|null}
      */
     getMode() {
-        const session = this.get();
-        return session ? session.mode : null;
-    },
-
-    /**
-     * Get saved theme preference
-     * @returns {string|null}
-     */
-    getTheme() {
-        const session = this.get();
-        return session ? session.theme : null;
+        return localStorage.getItem('mode');
     }
 };
+

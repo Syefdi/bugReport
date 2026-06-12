@@ -18,18 +18,18 @@ let debounceTimer = null;
 /**
  * Initialize bug list page
  */
-function initBugList() {
-    // Initialize session (will redirect to landing if no session)
-    const session = Session.init();
+async function initBugList() {
+    // Initialize session (will redirect to login if not authenticated)
+    const session = await Session.init();
     if (!session) return;
 
     // Apply role-based filtering
     if (Session.isTester()) {
         // Tester mode: filter by reporter name (bugs they created)
-        currentFilters.reporter_name = Session.getName();
+        currentFilters.reporter_name = Session.getUsername();
     } else if (Session.isDeveloper()) {
         // Developer mode: filter by assigned_to (bugs assigned to them)
-        currentFilters.assigned_to = Session.getName();
+        currentFilters.assigned_to = Session.getUsername();
     }
 
     // Load filters from URL
@@ -116,7 +116,7 @@ function renderBugList(bugs) {
     const emptyState = document.getElementById('empty-state');
     const isTester = Session.isTester();
     const isDeveloper = Session.isDeveloper();
-    const currentUser = Session.getName();
+    const currentUser = Session.getUsername();
     
     if (bugs.length === 0) {
         tbody.innerHTML = '';

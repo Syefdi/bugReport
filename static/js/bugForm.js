@@ -9,9 +9,9 @@ let bugId = null;
 /**
  * Initialize bug form
  */
-function initBugForm() {
-    // Initialize session (will redirect to landing if no session)
-    const session = Session.init();
+async function initBugForm() {
+    // Initialize session (will redirect to login if not authenticated)
+    const session = await Session.init();
     if (!session) return;
 
     if (isEditMode) {
@@ -144,8 +144,8 @@ async function handleSubmit(e) {
         description: document.getElementById('description').value.trim(),
         severity: document.getElementById('severity').value,
         status: document.getElementById('status').value,
-        assigned_to: document.getElementById('assigned_to').value.trim(),
-        reporter_name: Session.getName()  // Auto-fill from session
+        assigned_to: document.getElementById('assigned_to').value.trim()
+        // reporter_name is automatically set from authenticated user on backend
     };
     
     // Client-side validation

@@ -15,6 +15,8 @@ from app.schemas.bug_report import (
     BugReportDetailResponse
 )
 from app.models.enums import SeverityEnum, StatusEnum
+from app.dependencies import get_current_user
+from app.models.user import User
 
 
 router = APIRouter(prefix="/bugs", tags=["bugs"])
@@ -28,7 +30,8 @@ router = APIRouter(prefix="/bugs", tags=["bugs"])
 )
 def create_bug(
     bug_data: BugReportCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Create a new bug report with initial audit entry
@@ -37,7 +40,8 @@ def create_bug(
     """
     try:
         service = BugReportService(db)
-        return service.create_bug_report(bug_data)
+        # Set reporter_name from authenticated user
+        return service.create_bug_report(bug_data, reporter_username=current_user.username)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -58,7 +62,8 @@ def list_bugs(
     sort_order: str = Query("desc", regex="^(asc|desc)$", description="Sort order"),
     reporter_name: Optional[str] = Query(None, max_length=100, description="Filter by reporter name (for Tester mode)"),
     assigned_to: Optional[str] = Query(None, max_length=100, description="Filter by assigned_to (for Developer mode)"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Retrieve all bug reports with optional filtering, searching, and sorting
@@ -99,7 +104,8 @@ def list_bugs(
 )
 def get_bug(
     bug_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Retrieve a single bug report by ID with audit trail
@@ -126,7 +132,8 @@ def get_bug(
 def update_bug(
     bug_id: int,
     bug_data: BugReportUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Update an existing bug report
@@ -163,7 +170,8 @@ def update_bug(
 )
 def delete_bug(
     bug_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Delete a bug report (cascades to audit entries)

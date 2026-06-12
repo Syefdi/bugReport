@@ -12,6 +12,8 @@ from app.database import get_db
 from app.services.bug_service import BugReportService
 from app.services.export_service import ExportService
 from app.models.enums import SeverityEnum, StatusEnum
+from app.dependencies import get_current_user
+from app.models.user import User
 
 
 router = APIRouter(prefix="/export", tags=["export"])
@@ -25,7 +27,8 @@ def export_csv(
     severity: Optional[List[SeverityEnum]] = Query(None, description="Filter by severity"),
     status_filter: Optional[List[StatusEnum]] = Query(None, alias="status", description="Filter by status"),
     search: Optional[str] = Query(None, max_length=200, description="Search in title and description"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Export bug reports to CSV file

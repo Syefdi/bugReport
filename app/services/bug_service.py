@@ -40,7 +40,7 @@ class BugReportService:
         self.bug_repo = BugReportRepository(db)
         self.audit_repo = AuditRepository(db)
     
-    def create_bug_report(self, bug_data: BugReportCreate) -> BugReportDetailResponse:
+    def create_bug_report(self, bug_data: BugReportCreate, reporter_username: str) -> BugReportDetailResponse:
         """
         Create a new bug report with initial audit entry
         
@@ -48,6 +48,7 @@ class BugReportService:
         
         Args:
             bug_data: Bug report creation data
+            reporter_username: Username of the authenticated user creating the bug report
             
         Returns:
             Created bug report with audit trail
@@ -55,8 +56,9 @@ class BugReportService:
         Requirements: 1.1-1.12, 8.1-8.3
         """
         try:
-            # Create bug report
+            # Create bug report with reporter_username from authenticated user
             bug_dict = bug_data.model_dump()
+            bug_dict['reporter_name'] = reporter_username
             bug = self.bug_repo.create(bug_dict)
             
             # Create initial audit entry (previous_status is None for new bugs)

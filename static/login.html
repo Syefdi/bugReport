@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Bug Report Management Tool</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Login page specific styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--bg-tertiary);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .form-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .form-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 200ms ease;
+        }
+
+        .form-tab.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-content {
+            display: none;
+        }
+
+        .form-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-primary);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 200ms ease;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--accent-bg);
+        }
+
+        .input.error {
+            border-color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 200ms ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-bg);
+            color: var(--accent-text);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .message.visible {
+            display: block;
+        }
+
+        .message-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .message-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .text-small {
+            font-size: 13px;
+        }
+
+        .text-muted {
+            color: var(--text-secondary);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent-text);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Theme preview cards */
+        .theme-preview-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-primary);
+        }
+
+        .theme-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .theme-card {
+            padding: 16px;
+            border: 2px solid var(--border-primary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 200ms ease;
+            background: var(--bg-primary);
+        }
+
+        .theme-card:hover {
+            border-color: var(--accent-bg);
+            transform: translateY(-2px);
+        }
+
+        .theme-card.selected {
+            border-color: var(--accent-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .theme-preview {
+            height: 60px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-primary);
+        }
+
+        .theme-card[data-theme="light"] .theme-preview {
+            background: #ffffff;
+        }
+
+        .theme-card[data-theme="dark"] .theme-preview {
+            background: #141414;
+        }
+
+        .theme-preview-bar {
+            height: 20px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .theme-card[data-theme="dark"] .theme-preview-bar {
+            background: #1a1a1a;
+            border-color: #2a2a2a;
+        }
+
+        .theme-preview-text {
+            height: 8px;
+            background: #e5e5e5;
+            margin: 8px;
+            border-radius: 4px;
+        }
+
+        .theme-card[data-theme="dark"] .theme-preview-text {
+            background: #2a2a2a;
+        }
+
+        .theme-checkmark {
+            display: none;
+            margin-left: 4px;
+        }
+
+        .theme-card.selected .theme-checkmark {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h1 class="login-title">Welcome</h1>
+            <p class="login-subtitle">Bug Report Management Tool</p>
+
+            <!-- Global Message -->
+            <div id="global-message" class="message">
+                <p id="global-message-text"></p>
+            </div>
+
+            <!-- Form Tabs -->
+            <div class="form-tabs">
+                <button class="form-tab active" data-form="login">Login</button>
+                <button class="form-tab" data-form="register">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div class="form-content active" id="login-form">
+                <form id="login-form-element">
+                    <div class="form-group">
+                        <label for="login-username" class="form-label">Username</label>
+                        <input 
+                            type="text" 
+                            id="login-username" 
+                            class="input"
+                            placeholder="Enter your username"
+                            required
+                        >
+                        <div class="error-message" id="login-username-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            id="login-password" 
+                            class="input"
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <div class="error-message" id="login-password-error"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="login-submit">
+                        Login
+                    </button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div class="form-content" id="register-form">
+                <form id="register-form-element">
+                    <div class="form-group">
+                        <label for="register-username" class="form-label">Username</label>
+                        <input 
+                            type="text" 
+                            id="register-username" 
+                            class="input"
+                            placeholder="Choose a username"
+                            pattern="^[a-zA-Z0-9_]+$"
+                            minlength="3"
+                            maxlength="50"
+                            required
+                        >
+                        <div class="error-message" id="register-username-error"></div>
+                        <p class="text-small text-muted" style="margin-top: 4px;">3-50 characters, alphanumeric and underscore only</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password" class="form-label">Password</label>
+                        <input 
+                            type="password" 
+                            id="register-password" 
+                            class="input"
+                            placeholder="Choose a password"
+                            minlength="6"
+                            required
+                        >
+                        <div class="error-message" id="register-password-error"></div>
+                        <p class="text-small text-muted" style="margin-top: 4px;">Minimum 6 characters</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-confirm-password" class="form-label">Confirm Password</label>
+                        <input 
+                            type="password" 
+                            id="register-confirm-password" 
+                            class="input"
+                            placeholder="Confirm your password"
+                            required
+                        >
+                        <div class="error-message" id="register-confirm-password-error"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="register-submit">
+                        Register
+                    </button>
+                </form>
+            </div>
+
+            <!-- Theme Selection -->
+            <div class="theme-preview-section">
+                <label class="form-label">Choose your theme</label>
+                <div class="theme-selection">
+                    <div class="theme-card" data-theme="light">
+                        <div class="theme-preview">
+                            <div class="theme-preview-bar"></div>
+                            <div class="theme-preview-text"></div>
+                            <div class="theme-preview-text"></div>
+                        </div>
+                        <div class="theme-label">
+                            Light
+                            <span class="theme-checkmark">✓</span>
+                        </div>
+                    </div>
+                    <div class="theme-card" data-theme="dark">
+                        <div class="theme-preview">
+                            <div class="theme-preview-bar"></div>
+                            <div class="theme-preview-text"></div>
+                            <div class="theme-preview-text"></div>
+                        </div>
+                        <div class="theme-label">
+                            Dark
+                            <span class="theme-checkmark">✓</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/login.js"></script>
+</body>
+</html>

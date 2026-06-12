@@ -8,9 +8,9 @@ let bugId = null;
 /**
  * Initialize bug detail page
  */
-function initBugDetail() {
-    // Initialize session (will redirect to landing if no session)
-    const session = Session.init();
+async function initBugDetail() {
+    // Initialize session (will redirect to login if not authenticated)
+    const session = await Session.init();
     if (!session) return;
 
     // Extract bug ID from URL
@@ -49,7 +49,7 @@ async function loadBugDetail() {
         // Check permissions
         const isTester = Session.isTester();
         const isDeveloper = Session.isDeveloper();
-        const isOwnBug = bug.reporter_name === Session.getName();
+        const isOwnBug = bug.reporter_name === Session.getUsername();
         
         // Tester: can edit/delete their own bugs
         // Developer: cannot edit/delete, only view and can update status

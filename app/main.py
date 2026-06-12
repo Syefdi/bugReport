@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routers import bugs, dashboard, export
+from app.api.routers import bugs, dashboard, export, auth
 
 # Create FastAPI application instance
 app = FastAPI(
@@ -26,6 +26,7 @@ app.add_middleware(
 )
 
 # Include API routers with /api prefix
+app.include_router(auth.router, prefix="/api")
 app.include_router(bugs.router, prefix="/api")
 app.include_router(dashboard.router, prefix="/api")
 app.include_router(export.router, prefix="/api")
@@ -36,8 +37,8 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 async def root():
-    """Redirect root to landing page"""
-    return RedirectResponse(url="/static/landing.html")
+    """Redirect root to login page"""
+    return RedirectResponse(url="/static/login.html")
 
 
 @app.get("/health")
