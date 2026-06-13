@@ -24,7 +24,10 @@ async function initBugDetail() {
     }
     
     // Load bug data
-    loadBugDetail();
+    await loadBugDetail();
+    
+    // Load attachments
+    await loadAttachments();
     
     // Setup delete button
     document.getElementById('delete-btn').addEventListener('click', handleDelete);
@@ -141,10 +144,106 @@ function renderAuditTrail(auditTrail) {
 }
 
 /**
+ * Load and render attachments
+ */
+async function loadAttachments() {
+    try {
+        const response = await fetch(`/api/attachments/bug/${bugId}`, {
+            credentials: 'include'
+        });
+        
+        if (!response.ok) return;
+        
+        const attachments = await response.json();
+        
+        if (attachments.length === 0) return;
+        
+        document.getElementById('attachments-section').style.display = 'block';
+        
+        const listEl = document.getElementById('attachments-list');
+        listEl.innerHTML = attachments.map(att => {
+            const isImage = att.content_type.startsWith('image/');
+            const fileSize = formatFileSize(att.file_size);
+            const downloadUrl = `/api/attachments/download/${att.id}`;
+            
+            return `
+                <div class="attachment-item">
+                    ${isImage ? `
+                        <img src="${downloadUrl}" 
+                             class="attachment-thumbnail" 
+                             alt="${escapeHtml(att.filename)}"
+                             onclick="openImageViewer('${downloadUrl}', '${escapeHtml(att.filename)}')"
+                             title="Click to view full size">
+                    ` : `
+                        <div class="attachment-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                        </div>
+                    `}
+                    <div class="attachment-info">
+                        <div class="attachment-name">${escapeHtml(att.filename)}</div>
+                        <div class="attachment-meta">${fileSize} • ${new Date(att.created_at).toLocaleDateString()}</div>
+                    </div>
+                    <div class="attachment-actions">
+                        <a href="${downloadUrl}" 
+                           class="btn-icon btn-icon-view" 
+                           download="${escapeHtml(att.filename)}"
+                           title="Download">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('Failed to load attachments:', error);
+    }
+}
+
+/**
+ * Format file size
+ * @param {number} bytes - File size in bytes
+ * @returns {string} Formatted file size
+ */
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+/**
+ * Escape HTML to prevent XSS
+ * @param {string} text - Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+/**
  * Handle delete button click
  */
 async function handleDelete() {
-    if (!confirm('Are you sure you want to delete this bug report? This action cannot be undone.')) {
+    const confirmed = await Utils.showConfirmDialog({
+        title: 'Delete Bug Report',
+        message: 'Are you sure you want to delete this bug report? This action cannot be undone and all associated data will be permanently removed.',
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+        type: 'danger'
+    });
+
+    if (!confirmed) {
         return;
     }
     

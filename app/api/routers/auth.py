@@ -188,3 +188,33 @@ def get_me(user: User = Depends(get_current_user)):
         401: If not authenticated
     """
     return UserResponse.model_validate(user)
+
+
+@router.get(
+    "/users",
+    response_model=list[UserResponse],
+    summary="Get all users"
+)
+def get_users(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Get list of all users (excluding current user)
+    
+    Returns:
+        List of users
+        
+    Raises:
+        401: If not authenticated
+    """
+    try:
+        # Get all users except current user
+        users = db.query(User).filter(User.id != current_user.id).all()
+        return [UserResponse.model_validate(user) for user in users]
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch users: {str(e)}"
+        )

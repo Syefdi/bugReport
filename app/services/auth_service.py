@@ -3,7 +3,7 @@ Authentication Service
 Handles user registration, login, logout, and session management
 """
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 import bcrypt
 from sqlalchemy.orm import Session
@@ -103,7 +103,7 @@ class AuthService:
         session_token = self.generate_session_token()
         
         # Create session
-        expires_at = datetime.utcnow() + timedelta(days=self.SESSION_EXPIRY_DAYS)
+        expires_at = datetime.now(timezone.utc) + timedelta(days=self.SESSION_EXPIRY_DAYS)
         session = SessionModel(
             user_id=user.id,
             session_token=session_token,
@@ -149,18 +149,24 @@ class AuthService:
         session = self.db.query(SessionModel).filter(
             and_(
                 SessionModel.session_token == session_token,
-                SessionModel.expires_at > datetime.utcnow()
+                SessionModel.expires_at > datetime.now(timezone.utc)
             )
         ).first()
         
         if not session:
             return None
         
+        # Extend session if user is active (more than 1 day left before expiry)
+        time_until_expiry = session.expires_at - datetime.now(timezone.utc)
+        if time_until_expiry < timedelta(days=1):
+            session.expires_at = datetime.now(timezone.utc) + timedelta(days=self.SESSION_EXPIRY_DAYS)
+            self.db.commit()
+        
         return self.db.query(User).filter(User.id == session.user_id).first()
     
     def cleanup_expired_sessions(self):
         """Remove expired sessions from database"""
         self.db.query(SessionModel).filter(
-            SessionModel.expires_at <= datetime.utcnow()
+            SessionModel.expires_at <= datetime.now(timezone.utc)
         ).delete()
         self.db.commit()

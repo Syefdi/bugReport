@@ -9,54 +9,99 @@ A modern web-based CRUD application for managing software bug reports with compr
 
 ## ✨ Features
 
+### Core Functionality
+- **User Authentication**: Secure username/password authentication with session management
 - **Modern UI**: Glassmorphism design with smooth animations and hover effects
 - **Dark/Light Theme**: Seamless theme switching with live preview
 - **Dual Mode System**: Tester and Developer modes with role-specific views
-- **Real-time Filtering**: Search and filter bugs by severity, status, and more
-- **Audit Trail**: Complete history of status changes
-- **CSV Export**: Export bug reports for analysis
+- **File Attachments**: Upload images, documents, and files to bug reports
+  - Multiple file upload with drag-and-drop support
+  - Image preview with thumbnails
+  - Max 10MB per file
+  - Support for images, PDF, documents, archives, videos
+  - Secure storage and download
+- **Real-time Filtering**: Search and filter bugs by severity, status, reporter, and assignee
+- **Audit Trail**: Complete history of status changes with timestamps
+- **CSV Export**: Export filtered bug reports for analysis
 - **Responsive Design**: Works beautifully on desktop and mobile
+
+### Security Features
+- **Password Hashing**: Bcrypt encryption for secure password storage
+- **Session Management**: HttpOnly cookies with 7-day expiration
+- **Protected Routes**: All API endpoints require authentication
+- **Input Validation**: Client and server-side validation
 
 ## Technology Stack
 
-- **Backend**: Python with FastAPI
-- **Database**: PostgreSQL (local installation on WSL)
-- **ORM**: SQLAlchemy
+### Backend
+- **Framework**: FastAPI (modern, high-performance Python web framework)
+- **Database**: PostgreSQL
+- **ORM**: SQLAlchemy 2.0+
 - **Migrations**: Alembic
-- **Frontend**: HTML, CSS (with Glassmorphism), Vanilla JavaScript
-- **UI/UX**: Apple-inspired minimal design with dark/light theme support
+- **Authentication**: Bcrypt for password hashing, session-based auth
+- **Validation**: Pydantic 2.0+
+
+### Frontend
+- **HTML5**: Semantic markup
+- **CSS3**: Glassmorphism design with CSS variables for theming
+- **JavaScript**: Vanilla JS (ES6+) with modular architecture
+- **UI/UX**: Apple-inspired minimal design with smooth animations
+
+### Development
+- **Python**: 3.8+
+- **ASGI Server**: Uvicorn
+- **Environment**: WSL2 (Windows Subsystem for Linux)
 
 ## Project Structure
 
 ```
 bugReport/
 ├── app/
-│   ├── api/
-│   │   └── routers/         # API endpoint routers
-│   ├── models/              # SQLAlchemy ORM models
-│   ├── schemas/             # Pydantic validation schemas
-│   ├── services/            # Business logic layer
-│   ├── repositories/        # Data access layer
-│   ├── database.py          # Database connection and session management
-│   └── main.py             # FastAPI application entry point
+│   ├── api/routers/         # API endpoint routers
+│   │   ├── auth.py         # Authentication endpoints
+│   │   ├── bugs.py         # Bug report CRUD operations
+│   │   ├── dashboard.py    # Statistics endpoints
+│   │   ├── export.py       # CSV export
+│   │   └── attachments.py  # File upload/download
+│   ├── models/             # SQLAlchemy ORM models
+│   │   ├── user.py         # User model
+│   │   ├── session.py      # Session model
+│   │   ├── bug_report.py   # Bug report model
+│   │   ├── attachment.py   # File attachment model
+│   │   └── status_audit.py # Audit trail model
+│   ├── schemas/            # Pydantic validation schemas
+│   ├── services/           # Business logic layer
+│   │   ├── auth_service.py # Authentication logic
+│   │   ├── bug_service.py  # Bug report operations
+│   │   └── attachment_service.py # File handling
+│   ├── repositories/       # Data access layer
+│   ├── database.py         # Database connection
+│   ├── dependencies.py     # FastAPI dependencies
+│   ├── config.py          # Application configuration
+│   └── main.py            # FastAPI application entry
 ├── static/
 │   ├── css/
-│   │   └── style.css       # Glassmorphism design with theme support
+│   │   └── style.css      # Glassmorphism design with theme support
 │   ├── js/
-│   │   ├── theme.js        # Theme management module
-│   │   ├── session.js      # Session and user preferences
-│   │   ├── landing.js      # Landing page with theme selection
-│   │   └── ...             # Other frontend modules
-│   └── *.html              # HTML pages
+│   │   ├── api.js         # API client module
+│   │   ├── session.js     # Session management
+│   │   ├── theme.js       # Theme switching
+│   │   ├── login.js       # Authentication UI
+│   │   ├── bugForm.js     # Bug creation/editing
+│   │   ├── bugList.js     # Bug listing with filters
+│   │   ├── bugDetail.js   # Bug detail view
+│   │   ├── attachmentUpload.js # File upload handling
+│   │   └── ...            # Other frontend modules
+│   └── *.html             # HTML pages
 ├── alembic/
-│   ├── versions/            # Database migration files
-│   └── env.py              # Alembic environment configuration
-├── requirements.txt         # Python dependencies
-├── alembic.ini             # Alembic configuration
-├── .env.example            # Environment variables template
-├── UI_REDESIGN_SUMMARY.md  # UI redesign documentation
-└── TESTING_CHECKLIST.md    # Testing guidelines
-
+│   ├── versions/          # Database migration files
+│   └── env.py            # Alembic environment
+├── uploads/              # File attachment storage (gitignored)
+│   └── bug_attachments/  # Bug report attachments
+├── requirements.txt      # Python dependencies
+├── alembic.ini          # Alembic configuration
+├── .env.example         # Environment variables template
+└── README.md            # This file
 ```
 
 ## 🎨 UI Features
@@ -78,9 +123,14 @@ bugReport/
 - **Color Transitions**: Buttons and links smoothly change colors
 
 ### Landing Page
-- **Three-Step Onboarding**: Name → Mode → Theme selection
-- **Visual Theme Preview**: See mini previews of light and dark themes
-- **Smart Submit**: Button disabled until all fields are complete
+- **Authentication First**: Secure login/register page as entry point
+- **Theme Selection**: Choose light or dark theme on login page
+- **Mode Selection**: Select Tester or Developer mode after login
+- **Session Persistence**: Stay logged in for 7 days
+
+## Quick Start
+
+See `README_ATTACHMENT.md` for setting up the file attachment feature.
 
 ## Setup Instructions
 
@@ -120,14 +170,25 @@ CREATE DATABASE bug_report_db;
 ### 4. Run Database Migrations
 
 ```bash
-# Initialize Alembic (if needed)
-alembic revision --autogenerate -m "Initial migration"
-
-# Apply migrations
+# Apply all migrations (including file attachments)
 alembic upgrade head
+
+# Verify migration status
+alembic current
 ```
 
-### 5. Run Application
+### 5. Setup File Attachments
+
+```bash
+# Create upload directories
+mkdir -p uploads/bug_attachments
+touch uploads/.gitkeep uploads/bug_attachments/.gitkeep
+
+# Or use automated setup script
+bash setup_attachment.sh
+```
+
+### 6. Run Application
 
 ```bash
 # Start FastAPI development server
@@ -165,12 +226,25 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 
 ## API Endpoints
 
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/auth/logout` - Logout user
+- `GET /api/auth/me` - Get current user info
+- `GET /api/auth/users` - List all users (for assignment)
+
 ### Bug Reports
 - `POST /api/bugs` - Create bug report
 - `GET /api/bugs` - List bug reports (with filters)
-- `GET /api/bugs/{id}` - Get bug report details
+- `GET /api/bugs/{id}` - Get bug report details with audit trail
 - `PUT /api/bugs/{id}` - Update bug report
 - `DELETE /api/bugs/{id}` - Delete bug report
+
+### Attachments
+- `POST /api/attachments/upload/{bug_id}` - Upload file to bug report
+- `GET /api/attachments/download/{attachment_id}` - Download file
+- `GET /api/attachments/bug/{bug_id}` - List bug attachments
+- `DELETE /api/attachments/{attachment_id}` - Delete attachment
 
 ### Dashboard
 - `GET /api/dashboard/stats` - Get aggregate statistics
@@ -181,24 +255,59 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 ## 🎯 User Modes
 
 ### Tester Mode
-- Create new bug reports
+- Create new bug reports with file attachments
+  - Upload multiple files via drag-and-drop or file picker
+  - Preview images before submitting
+  - Supported: Images, PDF, DOC, TXT, ZIP, MP4 (max 10MB each)
 - Edit own bug reports
 - Delete own bug reports
-- View all bugs
+- View all bugs in the system
+- Filter bugs by reporter name (shows own bugs)
 
 ### Developer Mode
 - View bugs assigned to them
-- Update bug status
-- View audit trail of changes
+- Update bug status (Open → In Progress → Resolved)
+- View audit trail of all status changes
+- Filter bugs by assigned developer
+- Download attachments from bug reports
+  - View image thumbnails
+  - Download all file types
+- Cannot create or delete bug reports
 
-## 📸 Screenshots
+## 📸 Key Features
 
-The application features:
+### Authentication System
+- Secure user registration and login
+- Session-based authentication with httponly cookies
+- Password hashing with bcrypt
+- Automatic session expiration after 7 days
+
+### File Attachments
+- Upload images, documents, PDFs, videos
+- Drag and drop support
+- File preview (images show thumbnails)
+- Maximum 10MB per file
+- Download attachments from detail view
+
+### Bug Management
+- Create, read, update, delete operations
+- Rich filtering by severity, status, reporter, assignee
+- Full-text search in title and description
+- Sort by any column (ascending/descending)
+
+### Audit Trail
+- Automatic tracking of all status changes
+- Shows previous status → new status
+- Timestamp for each change
+- Visible in bug detail view
+
+### User Interface
 - Clean, minimal Apple-inspired design
 - Glassmorphism cards with frosted glass effect
 - Smooth animations and hover effects
 - Dark and light theme support
 - Responsive layout for all screen sizes
+- Real-time validation on forms
 
 ## 🚀 Quick Start
 
@@ -226,8 +335,11 @@ uvicorn app.main:app --reload
 
 ## 📚 Documentation
 
-- [UI Redesign Summary](UI_REDESIGN_SUMMARY.md) - Complete UI features documentation
-- [Testing Checklist](TESTING_CHECKLIST.md) - Comprehensive testing guide
+- [File Attachment Setup](README_ATTACHMENT.md) - Quick setup for file attachments (NEW)
+- [Attachment Feature Guide](SETUP_FILE_ATTACHMENT.md) - Detailed attachment feature documentation
+- [Authentication Guide](AUTHENTICATION_GUIDE.md) - Complete authentication system documentation
+- [Database Setup Guide](DATABASE_SETUP.md) - Database configuration and troubleshooting
+- [Quick Start Guide](QUICK_START.md) - Fast setup instructions
 - [API Documentation](http://localhost:8000/docs) - Interactive API docs (when running)
 
 ## License

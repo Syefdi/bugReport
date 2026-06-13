@@ -17,6 +17,7 @@ const BugAPI = {
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: 'include',
             body: JSON.stringify(bugData)
         });
 
@@ -64,7 +65,9 @@ const BugAPI = {
             queryParams.append('assigned_to', params.assigned_to);
         }
 
-        const response = await fetch(`${API_BASE_URL}/bugs?${queryParams.toString()}`);
+        const response = await fetch(`${API_BASE_URL}/bugs?${queryParams.toString()}`, {
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             const error = await response.json();
@@ -80,7 +83,9 @@ const BugAPI = {
      * @returns {Promise<Object>} Bug report with audit trail
      */
     async getBug(bugId) {
-        const response = await fetch(`${API_BASE_URL}/bugs/${bugId}`);
+        const response = await fetch(`${API_BASE_URL}/bugs/${bugId}`, {
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             const error = await response.json();
@@ -102,6 +107,7 @@ const BugAPI = {
             headers: {
                 'Content-Type': 'application/json'
             },
+            credentials: 'include',
             body: JSON.stringify(bugData)
         });
 
@@ -120,7 +126,8 @@ const BugAPI = {
      */
     async deleteBug(bugId) {
         const response = await fetch(`${API_BASE_URL}/bugs/${bugId}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            credentials: 'include'
         });
 
         if (!response.ok) {
@@ -134,7 +141,9 @@ const BugAPI = {
      * @returns {Promise<Object>} Statistics by status and severity
      */
     async getDashboardStats() {
-        const response = await fetch(`${API_BASE_URL}/dashboard/stats`);
+        const response = await fetch(`${API_BASE_URL}/dashboard/stats`, {
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             const error = await response.json();
@@ -164,7 +173,9 @@ const BugAPI = {
             queryParams.append('search', params.search);
         }
 
-        const response = await fetch(`${API_BASE_URL}/export/csv?${queryParams.toString()}`);
+        const response = await fetch(`${API_BASE_URL}/export/csv?${queryParams.toString()}`, {
+            credentials: 'include'
+        });
 
         if (!response.ok) {
             const error = await response.json();
@@ -172,5 +183,22 @@ const BugAPI = {
         }
 
         return await response.blob();
+    },
+
+    /**
+     * Get all users (excluding current user)
+     * @returns {Promise<Array>} List of users
+     */
+    async getUsers() {
+        const response = await fetch(`${API_BASE_URL}/auth/users`, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || 'Failed to fetch users');
+        }
+
+        return await response.json();
     }
 };

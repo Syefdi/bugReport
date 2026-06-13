@@ -5,6 +5,8 @@
 
 const isEditMode = window.location.pathname.includes('edit.html');
 let bugId = null;
+let hasUnsavedChanges = false;
+let initialFormData = {};
 
 /**
  * Initialize bug form
@@ -13,6 +15,9 @@ async function initBugForm() {
     // Initialize session (will redirect to login if not authenticated)
     const session = await Session.init();
     if (!session) return;
+
+    // Load users for dropdown
+    await loadUsers();
 
     if (isEditMode) {
         // Extract bug ID from URL
@@ -33,6 +38,9 @@ async function initBugForm() {
         if (formContainer) {
             formContainer.classList.remove('hidden');
         }
+        
+        // Capture initial state
+        captureInitialFormData();
     }
     
     // Setup form submission
@@ -40,6 +48,47 @@ async function initBugForm() {
     
     // Setup character counters
     setupCharacterCounters();
+    
+    // Track form changes
+    trackFormChanges();
+    
+    // Warn before leaving page with unsaved changes
+    setupBeforeUnloadWarning();
+}
+
+/**
+ * Load users for dropdown
+ */
+async function loadUsers() {
+    const assignedToSelect = document.getElementById('assigned_to');
+    
+    try {
+        const users = await BugAPI.getUsers();
+        
+        // Clear loading option
+        assignedToSelect.innerHTML = '';
+        
+        // Add default option
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Choose team member';
+        defaultOption.disabled = true;
+        defaultOption.selected = true;
+        assignedToSelect.appendChild(defaultOption);
+        
+        // Add user options
+        users.forEach(user => {
+            const option = document.createElement('option');
+            option.value = user.username;
+            option.textContent = user.username;
+            assignedToSelect.appendChild(option);
+        });
+        
+    } catch (error) {
+        console.error('Failed to load users:', error);
+        assignedToSelect.innerHTML = '<option value="">Failed to load team members</option>';
+        Utils.displayError('Failed to load team members list');
+    }
 }
 
 /**
@@ -63,6 +112,9 @@ async function loadBugData() {
         // Update character counters
         updateCharacterCounters();
         
+        // Capture initial state after loading
+        captureInitialFormData();
+        
         // Show form
         loadingState.classList.add('hidden');
         formContainer.classList.remove('hidden');
@@ -74,13 +126,92 @@ async function loadBugData() {
 }
 
 /**
+ * Capture initial form data for change detection
+ */
+function captureInitialFormData() {
+    initialFormData = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        severity: document.getElementById('severity').value,
+        status: document.getElementById('status').value,
+        assigned_to: document.getElementById('assigned_to').value
+    };
+}
+
+/**
+ * Track form changes
+ */
+function trackFormChanges() {
+    const form = document.getElementById('bug-form');
+    const inputs = form.querySelectorAll('input, textarea, select');
+    
+    inputs.forEach(input => {
+        input.addEventListener('input', () => {
+            checkForChanges();
+        });
+        input.addEventListener('change', () => {
+            checkForChanges();
+        });
+    });
+}
+
+/**
+ * Check if form has unsaved changes
+ */
+function checkForChanges() {
+    const currentData = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        severity: document.getElementById('severity').value,
+        status: document.getElementById('status').value,
+        assigned_to: document.getElementById('assigned_to').value
+    };
+    
+    hasUnsavedChanges = JSON.stringify(currentData) !== JSON.stringify(initialFormData);
+}
+
+/**
+ * Setup before unload warning
+ */
+function setupBeforeUnloadWarning() {
+    window.addEventListener('beforeunload', (e) => {
+        if (hasUnsavedChanges) {
+            e.preventDefault();
+            e.returnValue = '';
+            return '';
+        }
+    });
+    
+    // Intercept back button and cancel button
+    const cancelBtn = document.querySelector('a[href="/static/index.html"]');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', async (e) => {
+            if (hasUnsavedChanges) {
+                e.preventDefault();
+                const confirmed = await Utils.showConfirmDialog({
+                    title: 'Unsaved Changes',
+                    message: 'You have unsaved changes. Are you sure you want to leave? All changes will be lost.',
+                    confirmText: 'Leave',
+                    cancelText: 'Stay',
+                    type: 'warning'
+                });
+                
+                if (confirmed) {
+                    hasUnsavedChanges = false;
+                    window.location.href = '/static/index.html';
+                }
+            }
+        });
+    }
+}
+
+/**
  * Setup character counters for text inputs
  */
 function setupCharacterCounters() {
     const fields = [
         { id: 'title', countId: 'title-count', max: 200 },
-        { id: 'description', countId: 'description-count', max: 5000 },
-        { id: 'assigned_to', countId: 'assigned-count', max: 100 }
+        { id: 'description', countId: 'description-count', max: 5000 }
     ];
     
     fields.forEach(field => {
@@ -122,7 +253,6 @@ function updateCharacterCounter(fieldId, countId, max) {
 function updateCharacterCounters() {
     updateCharacterCounter('title', 'title-count', 200);
     updateCharacterCounter('description', 'description-count', 5000);
-    updateCharacterCounter('assigned_to', 'assigned-count', 100);
 }
 
 /**
@@ -162,12 +292,37 @@ async function handleSubmit(e) {
     
     try {
         if (isEditMode) {
-            await BugAPI.updateBug(bugId, formData);
+            const bug = await BugAPI.updateBug(bugId, formData);
+            
+            // Upload new attachments if any selected
+            if (typeof uploadAttachments === 'function' && typeof selectedFiles !== 'undefined' && selectedFiles.length > 0) {
+                try {
+                    await uploadAttachments(bugId);
+                } catch (uploadError) {
+                    console.error('Failed to upload some attachments:', uploadError);
+                    // Continue anyway, bug was updated successfully
+                }
+            }
+            
             Utils.displaySuccess('Bug report updated successfully');
         } else {
-            await BugAPI.createBug(formData);
+            const bug = await BugAPI.createBug(formData);
+            
+            // Upload attachments if any selected
+            if (typeof uploadAttachments === 'function' && typeof selectedFiles !== 'undefined' && selectedFiles.length > 0) {
+                try {
+                    await uploadAttachments(bug.id);
+                } catch (uploadError) {
+                    console.error('Failed to upload some attachments:', uploadError);
+                    // Continue anyway, bug was created successfully
+                }
+            }
+            
             Utils.displaySuccess('Bug report created successfully');
         }
+        
+        // Clear unsaved changes flag before redirect
+        hasUnsavedChanges = false;
         
         // Redirect to list page
         setTimeout(() => window.location.href = '/static/index.html', 1000);
@@ -207,10 +362,8 @@ function validateFormData(data) {
         errors.push('Status is required');
     }
     
-    if (!data.assigned_to || data.assigned_to.length < 1) {
-        errors.push('Assigned To is required and must be at least 1 character');
-    } else if (data.assigned_to.length > 100) {
-        errors.push('Assigned To must not exceed 100 characters');
+    if (!data.assigned_to) {
+        errors.push('Please select a user to assign this bug to');
     }
     
     return errors;

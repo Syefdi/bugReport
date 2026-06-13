@@ -1,109 +1,109 @@
 # Database Setup Guide
 
-## Persiapan Database
+## Database Preparation
 
-### 1. Pastikan PostgreSQL sudah terinstall dan running
+### 1. Ensure PostgreSQL is installed and running
 
 ```bash
-# Cek status PostgreSQL
+# Check PostgreSQL status
 sudo systemctl status postgresql
 
-# Jika belum running, start PostgreSQL
+# If not running, start PostgreSQL
 sudo systemctl start postgresql
 ```
 
-### 2. Buat database baru
+### 2. Create new database
 
 ```bash
-# Masuk ke PostgreSQL sebagai user postgres
+# Connect to PostgreSQL as postgres user
 sudo -u postgres psql
 
-# Di dalam psql, jalankan:
+# Inside psql, run:
 CREATE DATABASE bug_report_db;
 
-# Buat user baru (opsional)
+# Create new user (optional)
 CREATE USER your_username WITH PASSWORD 'your_password';
 
-# Berikan akses ke database
+# Grant access to database
 GRANT ALL PRIVILEGES ON DATABASE bug_report_db TO your_username;
 
-# Keluar dari psql
+# Exit psql
 \q
 ```
 
-### 3. Konfigurasi file .env
+### 3. Configure .env file
 
-Pastikan file `.env` Anda memiliki konfigurasi database yang benar:
+Ensure your `.env` file has the correct database configuration:
 
 ```env
 DATABASE_URL=postgresql://your_username:your_password@localhost:5432/bug_report_db
 ```
 
-## Menjalankan Migrasi Database
+## Running Database Migrations
 
-### 1. Aktifkan virtual environment
+### 1. Activate virtual environment
 
 ```bash
 source venv/bin/activate
 ```
 
-### 2. Install dependencies (jika belum)
+### 2. Install dependencies (if not already installed)
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Cek status migrasi
+### 3. Check migration status
 
 ```bash
 alembic current
 ```
 
-### 4. Jalankan migrasi ke versi terbaru
+### 4. Run migrations to latest version
 
 ```bash
 alembic upgrade head
 ```
 
-### 5. Verifikasi tabel sudah dibuat
+### 5. Verify tables are created
 
 ```bash
-# Masuk ke psql
+# Connect to psql
 psql -U your_username -d bug_report_db
 
-# List semua tabel
+# List all tables
 \dt
 
-# Lihat struktur tabel users
+# View users table structure
 \d users
 
-# Lihat struktur tabel sessions
+# View sessions table structure
 \d sessions
 
-# Keluar
+# Exit
 \q
 ```
 
 ## Troubleshooting
 
-### Problem: Migration tidak jalan / tabel tidak terbuat
+### Problem: Migration not running / tables not created
 
-**Solusi:**
+**Solution:**
 
 ```bash
-# Reset database (HATI-HATI: akan menghapus semua data!)
+# Reset database (CAREFUL: will delete all data!)
 alembic downgrade base
 
-# Jalankan ulang migrasi
+# Run migrations again
 alembic upgrade head
 ```
 
 ### Problem: Error "relation already exists"
 
-**Solusi:**
+**Solution:**
 
 ```bash
-# Hapus tabel manual jika ada konflik
+# Drop tables manually if there's a conflict
 psql -U your_username -d bug_report_db
 
 DROP TABLE IF EXISTS sessions CASCADE;
@@ -112,40 +112,40 @@ DROP TABLE IF EXISTS alembic_version;
 
 \q
 
-# Jalankan ulang migrasi
+# Run migrations again
 alembic upgrade head
 ```
 
-### Problem: Register/Login tidak berfungsi
+### Problem: Register/Login not working
 
 **Checklist:**
 
-1. ✅ Database sudah jalan?
-2. ✅ Migrasi sudah dijalankan?
-3. ✅ Tabel `users` dan `sessions` sudah ada?
-4. ✅ File `.env` sudah benar?
-5. ✅ Backend server sudah jalan?
+1. ✅ Is database running?
+2. ✅ Are migrations applied?
+3. ✅ Do `users` and `sessions` tables exist?
+4. ✅ Is `.env` file correct?
+5. ✅ Is backend server running?
 
 ```bash
-# Cek apakah backend jalan
+# Check if backend is running
 curl http://localhost:8000/docs
 
-# Atau cek logs saat register
-# Buka terminal dan jalankan backend dengan log:
+# Or check logs during registration
+# Open terminal and run backend with logs:
 uvicorn app.main:app --reload --log-level debug
 ```
 
-### Problem: User terdaftar tapi tidak tersimpan
+### Problem: User registered but not saved
 
 **Debug:**
 
 ```bash
-# Cek apakah data masuk ke database
+# Check if data entered database
 psql -U your_username -d bug_report_db
 
 SELECT * FROM users;
 
-# Jika kosong, coba register lagi dan cek error di logs backend
+# If empty, try registering again and check backend logs
 ```
 
 ## Testing Register & Login
@@ -178,49 +178,49 @@ curl -X POST http://localhost:8000/api/auth/login \
 # {"user": {"id": 1, "username": "testuser", "created_at": "..."}, "message": "Login successful"}
 ```
 
-### 3. Verifikasi di Database
+### 3. Verify in Database
 
 ```bash
 psql -U your_username -d bug_report_db
 
-# Cek user terdaftar
+# Check registered users
 SELECT id, username, created_at FROM users;
 
-# Cek session aktif
+# Check active sessions
 SELECT id, user_id, created_at, expires_at FROM sessions;
 ```
 
-## Menjalankan Aplikasi
+## Running the Application
 
 ```bash
-# 1. Aktifkan virtual environment
+# 1. Activate virtual environment
 source venv/bin/activate
 
-# 2. Jalankan backend server
+# 2. Start backend server
 uvicorn app.main:app --reload
 
-# 3. Buka browser
+# 3. Open browser
 # http://localhost:8000/static/login.html
 ```
 
 ## Common Commands
 
 ```bash
-# Cek versi migrasi saat ini
+# Check current migration version
 alembic current
 
-# Lihat history migrasi
+# View migration history
 alembic history
 
-# Upgrade ke versi tertentu
+# Upgrade to specific version
 alembic upgrade <revision_id>
 
-# Downgrade ke versi sebelumnya
+# Downgrade to previous version
 alembic downgrade -1
 
-# Rollback semua migrasi
+# Rollback all migrations
 alembic downgrade base
 
-# Lihat SQL yang akan dijalankan (dry run)
+# View SQL that will be executed (dry run)
 alembic upgrade head --sql
 ```

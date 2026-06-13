@@ -134,5 +134,84 @@ const Utils = {
         
         const newUrl = `${window.location.pathname}${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
         window.history.pushState({}, '', newUrl);
+    },
+
+    /**
+     * Show confirmation dialog
+     * @param {Object} options - Dialog options
+     * @param {string} options.title - Dialog title
+     * @param {string} options.message - Dialog message
+     * @param {string} options.confirmText - Confirm button text (default: 'Confirm')
+     * @param {string} options.cancelText - Cancel button text (default: 'Cancel')
+     * @param {string} options.type - Dialog type: 'danger', 'warning', 'info' (default: 'warning')
+     * @returns {Promise<boolean>} True if confirmed, false if cancelled
+     */
+    showConfirmDialog(options) {
+        return new Promise((resolve) => {
+            const {
+                title = 'Confirm Action',
+                message = 'Are you sure you want to proceed?',
+                confirmText = 'Confirm',
+                cancelText = 'Cancel',
+                type = 'warning'
+            } = options;
+
+            // Create modal overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'confirm-dialog-overlay';
+            overlay.innerHTML = `
+                <div class="confirm-dialog">
+                    <div class="confirm-dialog-header">
+                        <h3 class="confirm-dialog-title">${title}</h3>
+                    </div>
+                    <div class="confirm-dialog-body">
+                        <p class="confirm-dialog-message">${message}</p>
+                    </div>
+                    <div class="confirm-dialog-actions">
+                        <button class="btn btn-secondary confirm-dialog-cancel">${cancelText}</button>
+                        <button class="btn confirm-dialog-confirm ${type === 'danger' ? 'btn-danger' : 'btn-primary'}">${confirmText}</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            // Focus on confirm button
+            setTimeout(() => {
+                overlay.querySelector('.confirm-dialog-confirm').focus();
+            }, 100);
+
+            // Handle confirm
+            const confirmBtn = overlay.querySelector('.confirm-dialog-confirm');
+            confirmBtn.addEventListener('click', () => {
+                overlay.remove();
+                resolve(true);
+            });
+
+            // Handle cancel
+            const cancelBtn = overlay.querySelector('.confirm-dialog-cancel');
+            cancelBtn.addEventListener('click', () => {
+                overlay.remove();
+                resolve(false);
+            });
+
+            // Handle background click
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.remove();
+                    resolve(false);
+                }
+            });
+
+            // Handle ESC key
+            const handleEsc = (e) => {
+                if (e.key === 'Escape') {
+                    overlay.remove();
+                    resolve(false);
+                    document.removeEventListener('keydown', handleEsc);
+                }
+            };
+            document.addEventListener('keydown', handleEsc);
+        });
     }
 };

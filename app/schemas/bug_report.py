@@ -90,6 +90,23 @@ class BugReportUpdate(BaseModel):
     )
 
 
+class AttachmentResponse(BaseModel):
+    """
+    Schema for attachment response
+    
+    Returns attachment file metadata
+    """
+    id: int = Field(..., description="Unique attachment identifier")
+    bug_report_id: int = Field(..., description="Associated bug report ID")
+    filename: str = Field(..., description="Original filename")
+    stored_filename: str = Field(..., description="Unique stored filename")
+    file_size: int = Field(..., description="File size in bytes")
+    content_type: str = Field(..., description="MIME type of the file")
+    created_at: datetime = Field(..., description="Upload timestamp")
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
 class BugReportResponse(BaseModel):
     """
     Schema for bug report response (list view)
@@ -133,13 +150,17 @@ class BugReportDetailResponse(BugReportResponse):
     """
     Schema for detailed bug report response (detail view)
     
-    Extends BugReportResponse with audit trail
+    Extends BugReportResponse with audit trail and attachments
     Requirement 2.6: Display bug report with audit trail
     Requirement 8.2: Display audit trail in chronological order
     """
     audit_trail: List[StatusAuditEntryResponse] = Field(
         default_factory=list,
         description="Status change history"
+    )
+    attachments: List[AttachmentResponse] = Field(
+        default_factory=list,
+        description="File attachments"
     )
 
 

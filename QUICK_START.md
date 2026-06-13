@@ -1,106 +1,89 @@
 # Quick Start Guide
 
-## Setup Database (Sekali Saja)
+## Setup Database (One-Time Setup)
 
 ```bash
-# 1. Masuk ke PostgreSQL
+# 1. Connect to PostgreSQL
 sudo -u postgres psql
 
-# 2. Buat database
+# 2. Create database
 CREATE DATABASE bug_report_db;
 \q
 
-# 3. Update file .env
-# Pastikan DATABASE_URL sudah benar
+# 3. Update .env file
+# Ensure DATABASE_URL is correct
 
-# 4. Jalankan migrasi
+# 4. Run migrations
 source venv/bin/activate
 alembic upgrade head
 
-# 5. Verifikasi tabel sudah dibuat
+# 5. Verify tables are created
 psql -U your_username -d bug_report_db -c "\dt"
 ```
 
-## Menjalankan Aplikasi
+## Running the Application
 
 ```bash
-# 1. Aktifkan virtual environment
+# 1. Activate virtual environment
 source venv/bin/activate
 
-# 2. Jalankan backend server
+# 2. Start backend server
 uvicorn app.main:app --reload
 
-# 3. Buka browser
+# 3. Open browser
 # http://localhost:8000
 ```
 
 ## Testing Authentication
 
 ### Via Browser
-1. Buka `http://localhost:8000`
-2. Akan redirect ke login page
-3. Klik tab "Register"
-4. Isi username dan password
-5. Klik "Register"
-6. Akan redirect ke mode selection
-7. Pilih mode (Tester atau Developer)
-8. Klik "Continue"
-9. Masuk ke dashboard
+1. Open `http://localhost:8000`
+2. Will redirect to login page
+3. Click "Register" tab
+4. Fill in username and password
+5. Click "Register"
+6. Will redirect to mode selection
+7. Choose mode (Tester or Developer)
+8. Click "Continue"
+9. Enter dashboard
 
 ### Via Script
 ```bash
 python test_auth.py
 ```
 
-## Troubleshooting Cepat
+## Troubleshooting
 
 ### Error: "relation does not exist"
 ```bash
-# Jalankan migrasi
+# Run migrations
 alembic upgrade head
 ```
 
 ### Error: "connection refused"
 ```bash
-# Pastikan PostgreSQL running
+# Ensure PostgreSQL is running
 sudo systemctl start postgresql
 
-# Pastikan backend server running
+# Ensure backend server is running
 uvicorn app.main:app --reload
 ```
 
-### Register tidak menyimpan data
+### Register not saving data
 ```bash
-# Cek apakah user tersimpan
+# Check if user is saved
 psql -U your_username -d bug_report_db
 SELECT * FROM users;
 
-# Jika kosong, cek logs backend
-# Jalankan dengan debug:
+# If empty, check backend logs
+# Run with debug:
 uvicorn app.main:app --reload --log-level debug
 ```
 
-### Theme switcher tidak berfungsi
-- Sudah diperbaiki! Sekarang hanya ada theme cards di bawah form
-- Klik pada card "Light" atau "Dark" untuk mengganti theme
-- Theme akan tersimpan di localStorage
-
-## What's Fixed
-
-✅ **Theme Switcher:**
-- Hapus button duplikat di pojok kanan atas
-- Theme cards di bawah form sekarang berfungsi dengan baik
-- Theme tersimpan dan persistent
-
-✅ **Register:**
-- Data tersimpan ke database
-- Otomatis login setelah register
-- Redirect ke mode selection
-
-✅ **Login:**
-- Session cookie di-set dengan benar
-- Redirect ke mode selection
-- Username tersimpan di localStorage
+### Theme selection
+- Click on "Light" or "Dark" card to change theme
+- Theme preference is saved in localStorage
+- Theme persists across browser sessions
 
 ## File Structure
 
@@ -116,17 +99,17 @@ bugReport/
 │   │   └── auth_service.py  # Auth business logic
 │   └── main.py              # FastAPI app
 ├── static/
-│   ├── login.html           # ✅ Fixed: theme switcher
+│   ├── login.html           # Login and registration page
 │   └── js/
-│       ├── login.js         # ✅ Fixed: register/login
-│       └── theme.js         # ✅ Fixed: theme functions
+│       ├── login.js         # Login and registration logic
+│       └── theme.js         # Theme management
 ├── alembic/
 │   └── versions/
-│       └── a1b2c3d4e5f6_*.py # User & Session tables
-├── DATABASE_SETUP.md        # ✅ New: Setup guide
-├── FIXES_APPLIED.md         # ✅ New: Documentation
-├── test_auth.py             # ✅ New: Testing script
-└── QUICK_START.md           # ✅ New: This file
+│       └── *.py             # Database migration files
+├── DATABASE_SETUP.md        # Database setup guide
+├── AUTHENTICATION_GUIDE.md  # Authentication documentation
+├── test_auth.py             # Authentication testing script
+└── QUICK_START.md           # Quick start guide (this file)
 ```
 
 ## Common Commands
@@ -161,8 +144,8 @@ SELECT * FROM sessions;      # View sessions
 
 ## Support
 
-Jika masih ada masalah:
-1. Baca `DATABASE_SETUP.md` untuk troubleshooting detail
-2. Jalankan `python test_auth.py` untuk test API
-3. Cek browser console (F12) untuk JavaScript errors
-4. Cek backend logs untuk server errors
+If you still have issues:
+1. Read `DATABASE_SETUP.md` for detailed troubleshooting
+2. Run `python test_auth.py` to test API
+3. Check browser console (F12) for JavaScript errors
+4. Check backend logs for server errors

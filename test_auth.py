@@ -1,6 +1,6 @@
 """
-Script untuk testing authentication
-Jalankan: python test_auth.py
+Script for testing authentication
+Run: python test_auth.py
 """
 import requests
 import json
@@ -23,10 +23,10 @@ def test_register():
         print(f"Response: {json.dumps(response.json(), indent=2)}")
         
         if response.status_code == 201:
-            print("✅ Register berhasil!")
+            print("✅ Register successful!")
             return True
         else:
-            print("❌ Register gagal!")
+            print("❌ Register failed!")
             return False
     except Exception as e:
         print(f"❌ Error: {e}")
@@ -49,17 +49,17 @@ def test_login():
         print(f"Response: {json.dumps(response.json(), indent=2)}")
         
         if response.status_code == 200:
-            print("✅ Login berhasil!")
+            print("✅ Login successful!")
             
-            # Cek cookie
+            # Check cookie
             if 'session_token' in response.cookies:
                 print(f"✅ Session cookie: {response.cookies['session_token'][:20]}...")
             else:
-                print("⚠️  Warning: Tidak ada session cookie!")
+                print("⚠️  Warning: No session cookie found!")
             
             return True
         else:
-            print("❌ Login gagal!")
+            print("❌ Login failed!")
             return False
     except Exception as e:
         print(f"❌ Error: {e}")
@@ -79,10 +79,10 @@ def test_get_me(session_token=None):
         print(f"Response: {json.dumps(response.json(), indent=2)}")
         
         if response.status_code == 200:
-            print("✅ Get user berhasil!")
+            print("✅ Get user successful!")
             return True
         else:
-            print("❌ Get user gagal!")
+            print("❌ Get user failed!")
             return False
     except Exception as e:
         print(f"❌ Error: {e}")
@@ -90,7 +90,7 @@ def test_get_me(session_token=None):
 
 
 def check_server():
-    """Cek apakah server running"""
+    """Check if server is running"""
     print("=== Checking Server Status ===")
     
     try:
@@ -103,7 +103,7 @@ def check_server():
             return False
     except Exception as e:
         print(f"❌ Server is not running: {e}")
-        print("\nJalankan server dengan: uvicorn app.main:app --reload")
+        print("\nStart server with: uvicorn app.main:app --reload")
         return False
 
 
@@ -113,7 +113,7 @@ def main():
     print("AUTHENTICATION TESTING SCRIPT")
     print("=" * 50)
     
-    # Cek server dulu
+    # Check server first
     if not check_server():
         return
     
@@ -124,7 +124,7 @@ def main():
     test_login()
     
     print("\n" + "=" * 50)
-    print("Testing selesai!")
+    print("Testing completed!")
     print("=" * 50)
 
 

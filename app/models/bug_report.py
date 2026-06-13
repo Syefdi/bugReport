@@ -61,6 +61,15 @@ class BugReport(Base):
         order_by="StatusAuditEntry.changed_at"
     )
     
+    # Relationship to attachments
+    # cascade="all, delete-orphan" ensures attachments are deleted when bug report is deleted
+    attachments = relationship(
+        "Attachment",
+        back_populates="bug_report",
+        cascade="all, delete-orphan",
+        order_by="Attachment.created_at"
+    )
+    
     # Table constraints
     __table_args__ = (
         CheckConstraint(

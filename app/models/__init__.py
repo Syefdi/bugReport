@@ -5,6 +5,7 @@ from app.models.bug_report import BugReport
 from app.models.status_audit import StatusAuditEntry
 from app.models.user import User
 from app.models.session import Session
+from app.models.attachment import Attachment
 
 __all__ = [
     "Base",
@@ -14,4 +15,5 @@ __all__ = [
     "StatusAuditEntry",
     "User",
     "Session",
+    "Attachment",
 ]

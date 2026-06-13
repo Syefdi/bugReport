@@ -21,30 +21,48 @@ async function initNavbar() {
         updateThemeIcon();
     }
 
-    // Setup mode switch button
-    document.getElementById('switch-mode-btn').addEventListener('click', showModeSwitchModal);
-    document.getElementById('confirm-switch-btn').addEventListener('click', confirmModeSwitch);
-    document.getElementById('cancel-switch-btn').addEventListener('click', closeModeSwitchModal);
+    // Setup mode switch button (only exists on index.html)
+    const switchModeBtn = document.getElementById('switch-mode-btn');
+    if (switchModeBtn) {
+        switchModeBtn.addEventListener('click', showModeSwitchModal);
+        
+        const confirmBtn = document.getElementById('confirm-switch-btn');
+        const cancelBtn = document.getElementById('cancel-switch-btn');
+        const modal = document.getElementById('mode-switch-modal');
+        
+        if (confirmBtn) confirmBtn.addEventListener('click', confirmModeSwitch);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModeSwitchModal);
+        
+        // Close modal on background click
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target.id === 'mode-switch-modal') {
+                    closeModeSwitchModal();
+                }
+            });
+        }
+    }
 
     // Setup logout button
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', handleLogout);
     }
-
-    // Close modal on background click
-    document.getElementById('mode-switch-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'mode-switch-modal') {
-            closeModeSwitchModal();
-        }
-    });
 }
 
 /**
  * Handle logout
  */
 async function handleLogout() {
-    if (confirm('Are you sure you want to logout?')) {
+    const confirmed = await Utils.showConfirmDialog({
+        title: 'Confirm Logout',
+        message: 'Are you sure you want to logout? You will need to login again to access the application.',
+        confirmText: 'Logout',
+        cancelText: 'Cancel',
+        type: 'warning'
+    });
+
+    if (confirmed) {
         await Session.logout();
     }
 }
@@ -65,9 +83,23 @@ function updateThemeIcon() {
     if (!themeIcon) return;
     
     if (Theme.isDark()) {
-        themeIcon.textContent = '🌙';
+        // Moon icon
+        themeIcon.innerHTML = `
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        `;
     } else {
-        themeIcon.textContent = '☀️';
+        // Sun icon
+        themeIcon.innerHTML = `
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        `;
     }
 }
 
@@ -152,8 +184,6 @@ function confirmModeSwitch() {
     }, 500);
 }
 
-// Initialize when page loads
-if (document.getElementById('switch-mode-btn')) {
-    document.addEventListener('DOMContentLoaded', initNavbar);
-}
+// Initialize when page loads (on any page with navbar)
+document.addEventListener('DOMContentLoaded', initNavbar);
 

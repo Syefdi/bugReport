@@ -61,3 +61,8 @@ htmlcov/
 # Tailwind (if using build process later)
 node_modules/
 package-lock.json
+
+# Uploaded files
+uploads/
+!uploads/.gitkeep
+!uploads/bug_attachments/.gitkeep
