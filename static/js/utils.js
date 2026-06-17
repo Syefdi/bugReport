@@ -34,6 +34,17 @@ const Utils = {
     },
 
     /**
+     * Escape HTML special characters to prevent XSS
+     * @param {string} text - Text to escape
+     * @returns {string} Escaped text
+     */
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    },
+
+    /**
      * Display error message
      * @param {string} message - Error message
      * @param {number} duration - Duration in ms (default: 5000)

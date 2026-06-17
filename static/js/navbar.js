@@ -19,6 +19,7 @@ async function initNavbar() {
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', handleThemeToggle);
         updateThemeIcon();
+        updateThemeAriaPressed(Theme.get() || 'light');
     }
 
     // Setup mode switch button (only exists on index.html)
@@ -40,6 +41,9 @@ async function initNavbar() {
                     closeModeSwitchModal();
                 }
             });
+            
+            // Handle Escape key to close modal
+            document.addEventListener('keydown', handleModalEscape);
         }
     }
 
@@ -47,6 +51,18 @@ async function initNavbar() {
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', handleLogout);
+    }
+}
+
+/**
+ * Handle Escape key to close modal
+ */
+function handleModalEscape(e) {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('mode-switch-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+            closeModeSwitchModal();
+        }
     }
 }
 
@@ -71,8 +87,20 @@ async function handleLogout() {
  * Handle theme toggle
  */
 function handleThemeToggle() {
-    Theme.toggle();
+    const newTheme = Theme.toggle();
     updateThemeIcon();
+    updateThemeAriaPressed(newTheme);
+}
+
+/**
+ * Update theme toggle ARIA pressed state
+ */
+function updateThemeAriaPressed(theme) {
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (!themeToggleBtn) return;
+    
+    // aria-pressed="true" means dark mode is active
+    themeToggleBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
 }
 
 /**
@@ -140,13 +168,73 @@ function showModeSwitchModal() {
     });
 
     modal.classList.remove('hidden');
+    
+    // Focus trap: save current focus and move to first interactive element
+    window.modalPreviousFocus = document.activeElement;
+    const firstFocusable = modal.querySelector('input[name="switch-mode"]');
+    if (firstFocusable) {
+        setTimeout(() => firstFocusable.focus(), 100);
+    }
+    
+    // Set up focus trap
+    setupFocusTrap(modal);
 }
 
 /**
  * Close mode switch modal
  */
 function closeModeSwitchModal() {
-    document.getElementById('mode-switch-modal').classList.add('hidden');
+    const modal = document.getElementById('mode-switch-modal');
+    modal.classList.add('hidden');
+    
+    // Restore focus to element that opened the modal
+    if (window.modalPreviousFocus) {
+        window.modalPreviousFocus.focus();
+        window.modalPreviousFocus = null;
+    }
+    
+    // Remove focus trap
+    removeFocusTrap(modal);
+}
+
+/**
+ * Setup focus trap for modal
+ */
+function setupFocusTrap(modal) {
+    const focusableElements = modal.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+    
+    function trapFocus(e) {
+        if (e.key !== 'Tab') return;
+        
+        if (e.shiftKey) {
+            if (document.activeElement === firstFocusable) {
+                e.preventDefault();
+                lastFocusable.focus();
+            }
+        } else {
+            if (document.activeElement === lastFocusable) {
+                e.preventDefault();
+                firstFocusable.focus();
+            }
+        }
+    }
+    
+    modal._trapFocus = trapFocus;
+    modal.addEventListener('keydown', trapFocus);
+}
+
+/**
+ * Remove focus trap from modal
+ */
+function removeFocusTrap(modal) {
+    if (modal._trapFocus) {
+        modal.removeEventListener('keydown', modal._trapFocus);
+        delete modal._trapFocus;
+    }
 }
 
 /**

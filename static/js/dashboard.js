@@ -40,6 +40,11 @@ const Dashboard = {
     updateStatElement(elementId, value) {
         const element = document.getElementById(elementId);
         if (element) {
+            // Remove loading skeleton if present
+            const skeleton = element.querySelector('.loading-skeleton');
+            if (skeleton) {
+                skeleton.remove();
+            }
             element.textContent = value;
         }
     }

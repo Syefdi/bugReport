@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-15T00:00:00.000Z",
+  "title": "Design System: Bug Report Management Tool",
+  "extensions": {
+    "colorMeta": {
+      "deep-ink": {
+        "role": "primary",
+        "displayName": "Deep Ink",
+        "canonical": "#1a1a1a",
+        "tonalRamp": ["#000000", "#0a0a0a", "#141414", "#1a1a1a", "#333333", "#4d4d4d", "#666666", "#808080"]
+      },
+      "pure-canvas": {
+        "role": "primary",
+        "displayName": "Pure Canvas",
+        "canonical": "#f0f0f0",
+        "tonalRamp": ["#808080", "#999999", "#b3b3b3", "#cccccc", "#e5e5e5", "#f0f0f0", "#f5f5f5", "#ffffff"]
+      },
+      "bg-primary-light": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff"
+      },
+      "bg-secondary-light": {
+        "role": "neutral",
+        "displayName": "Soft Gray",
+        "canonical": "#f5f5f5"
+      },
+      "text-primary-light": {
+        "role": "neutral",
+        "displayName": "Near Black",
+        "canonical": "#111111"
+      },
+      "glass-light": {
+        "role": "glass",
+        "displayName": "Glass Light",
+        "canonical": "rgba(255, 255, 255, 0.6)"
+      },
+      "glass-dark": {
+        "role": "glass",
+        "displayName": "Glass Dark",
+        "canonical": "rgba(255, 255, 255, 0.05)"
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body Text",
+        "purpose": "All paragraph text, descriptions, form helper text. Comfortable reading at any length."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Page titles, major section headers. Used sparingly, maximum one per view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles, card headers, dialog titles. Most common heading in the interface."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, table headers, stat card labels. Only uppercase text in the system."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hover-lift",
+        "value": "0 4px 12px rgba(0, 0, 0, 0.12)",
+        "purpose": "Applied on hover to cards, stat cards, and table rows. Subtle darkening that responds to interaction."
+      },
+      {
+        "name": "modal-depth",
+        "value": "0 20px 25px -5px rgba(0, 0, 0, 0.3)",
+        "purpose": "Used on modals, dialogs, and image viewer. Separates the modal from the page beneath."
+      },
+      {
+        "name": "glass-shadow",
+        "value": "0 4px 12px rgba(0, 0, 0, 0.05)",
+        "purpose": "Appears as focus ring glow on inputs. Tied to glass overlay color for theme consistency."
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard",
+        "value": "150ms ease",
+        "purpose": "Default transition for most interactive elements (buttons, inputs, hover states)."
+      },
+      {
+        "name": "deliberate",
+        "value": "200ms ease",
+        "purpose": "Slightly slower for more prominent state changes (modals, theme switches)."
+      },
+      {
+        "name": "smooth",
+        "value": "300ms ease",
+        "purpose": "Used for background color and theme transitions that affect large surfaces."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "480px"
+      },
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "desktop",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call-to-action button with Deep Ink background. Used sparingly for primary actions only.",
+      "html": "<button class=\"ds-btn-primary\">Create New Bug</button>",
+      "css": ".ds-btn-primary { background: #1a1a1a; color: #ffffff; padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; transition: all 150ms ease; display: inline-flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-btn-primary:hover { background: #000000; transform: translateY(-1px); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined button that transforms to filled on hover. Default for most actions.",
+      "html": "<button class=\"ds-btn-secondary\">Export CSV</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: #111111; border: 1px solid #d0d0d0; padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; cursor: pointer; transition: all 150ms ease; display: inline-flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-btn-secondary:hover { background: #1a1a1a; color: #ffffff; border-color: #1a1a1a; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Standard text input with focus glow and hover border color shift.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Search by title or description...\">",
+      "css": ".ds-input { width: 100%; padding: 10px 14px; font-size: 14px; border: 1px solid #d0d0d0; border-radius: 6px; background: #ffffff; color: #111111; transition: all 150ms ease; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-input:focus { outline: none; border-color: #1a1a1a; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); } .ds-input:hover { border-color: #1a1a1a; } .ds-input::placeholder { color: #999999; }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Glassmorphism card with backdrop blur and translucent background. Lifts on hover.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">OPEN</div><div class=\"ds-card-value\">12</div></div>",
+      "css": ".ds-card { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 8px; padding: 20px; transition: all 150ms ease; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } .ds-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transform: translateY(-2px); } .ds-card-label { font-size: 13px; color: #666666; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; font-weight: 500; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-card-value { font-size: 32px; font-weight: 600; color: #111111; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Small pill-shaped badge for status indicators and labels.",
+      "html": "<span class=\"ds-badge\">Tester</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; padding: 4px 12px; font-size: 12px; font-weight: 500; border-radius: 12px; background: #f5f5f5; color: #111111; border: 1px solid #e5e5e5; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Square icon button with hover state. Comes in neutral, edit (blue), and delete (red) variants.",
+      "html": "<button class=\"ds-btn-icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\"></path><path d=\"M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\"></path></svg></button>",
+      "css": ".ds-btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #e5e5e5; background: transparent; color: #666666; cursor: pointer; transition: all 150ms ease; font-size: 16px; } .ds-btn-icon:hover { background: #f9f9f9; color: #111111; border-color: #d0d0d0; transform: translateY(-1px); }"
+    },
+    {
+      "name": "Theme Toggle",
+      "kind": "button",
+      "refersTo": "theme-toggle",
+      "description": "Circular button for switching between light and dark themes with scale animation.",
+      "html": "<button class=\"ds-theme-toggle\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"5\"></circle><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"></line><line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"></line><line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"></line><line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"></line><line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"></line><line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"></line><line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"></line><line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"></line></svg></button>",
+      "css": ".ds-theme-toggle { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e5e5e5; background: transparent; color: #111111; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 150ms ease; } .ds-theme-toggle:hover { background: #f9f9f9; border-color: #d0d0d0; transform: scale(1.05); }"
+    },
+    {
+      "name": "Table",
+      "kind": "custom",
+      "refersTo": "table",
+      "description": "Data table with glassmorphism container, uppercase headers, and hover row states.",
+      "html": "<div class=\"ds-table-container\"><table class=\"ds-table\"><thead><tr><th>TITLE</th><th>STATUS</th><th>SEVERITY</th></tr></thead><tbody><tr><td>Login page crashes</td><td>Open</td><td>High</td></tr><tr><td>Button alignment</td><td>Resolved</td><td>Low</td></tr></tbody></table></div>",
+      "css": ".ds-table-container { overflow-x: auto; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 8px; background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } .ds-table { width: 100%; border-collapse: collapse; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-table thead { background: #f5f5f5; border-bottom: 1px solid #e5e5e5; } .ds-table th { padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 500; color: #666666; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; user-select: none; transition: background 150ms ease; } .ds-table th:hover { background: #f9f9f9; } .ds-table td { padding: 16px; font-size: 14px; color: #111111; border-top: 1px solid #f0f0f0; } .ds-table tbody tr { transition: background 150ms ease; } .ds-table tbody tr:hover { background: #f9f9f9; }"
+    },
+    {
+      "name": "Modal Dialog",
+      "kind": "custom",
+      "refersTo": "modal",
+      "description": "Glassmorphism modal with backdrop blur overlay and slide-up animation.",
+      "html": "<div class=\"ds-modal-overlay\"><div class=\"ds-modal\"><div class=\"ds-modal-header\"><h3 class=\"ds-modal-title\">Confirm Action</h3></div><div class=\"ds-modal-body\"><p>Are you sure you want to delete this bug report?</p></div><div class=\"ds-modal-actions\"><button class=\"ds-btn-secondary\">Cancel</button><button class=\"ds-btn-danger\">Delete</button></div></div></div>",
+      "css": ".ds-modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; animation: ds-fadeIn 200ms ease; } @keyframes ds-fadeIn { from { opacity: 0; } to { opacity: 1; } } .ds-modal { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(0, 0, 0, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 12px; max-width: 440px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); animation: ds-slideUp 250ms ease; } @keyframes ds-slideUp { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } } .ds-modal-header { padding: 24px 24px 16px 24px; border-bottom: 1px solid #f0f0f0; } .ds-modal-title { font-size: 18px; font-weight: 600; color: #111111; margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-modal-body { padding: 20px 24px; font-size: 14px; color: #666666; line-height: 1.6; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-modal-body p { margin: 0; } .ds-modal-actions { padding: 16px 24px 24px 24px; display: flex; gap: 12px; justify-content: flex-end; } .ds-modal-actions .ds-btn-secondary, .ds-modal-actions .ds-btn-danger { min-width: 100px; } .ds-btn-danger { background: #dc2626; color: #ffffff; padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; border: none; cursor: pointer; transition: all 150ms ease; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } .ds-btn-danger:hover { background: #b91c1c; transform: translateY(-1px); }"
+    },
+    {
+      "name": "Toast Notification",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Fixed position notification with slide-in animation. Variants for success and error.",
+      "html": "<div class=\"ds-toast ds-toast-success\">Bug report created successfully</div>",
+      "css": ".ds-toast { position: fixed; top: 80px; right: 24px; background: #1a1a1a; color: #ffffff; padding: 12px 20px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); z-index: 100; animation: ds-slideIn 150ms ease; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif; } @keyframes ds-slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } } .ds-toast-success { background: #059669; } .ds-toast-error { background: #dc2626; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glass Workshop",
+    "overview": "Transparency and intentional layering define every surface. Each element reveals depth through blur and translucency, not through heavy borders or shadows. This mirrors Apple's design language where frosted glass and layered clarity create a sense of hierarchy without visual noise. Every interaction is considered. Hover states, transitions, and micro-animations feel smooth and purposeful, never accidental. The system breathes with 150-300ms transitions that respect the user's attention without demanding it. Both light and dark themes are first-class experiences, not inversions of each other.",
+    "keyCharacteristics": [
+      "Glassmorphism as structural principle, not decoration",
+      "Monochrome restraint with Deep Ink accent used on fewer than 10% of interactive elements",
+      "SF Pro-inspired system typography with tight letter-spacing on headings",
+      "Floating refinement: depth through blur and transparency, never heavy shadows",
+      "Both themes feel equally premium with tinted neutrals and proper contrast",
+      "Every state transition animated with exponential ease-out curves",
+      "Mobile-first responsive behavior with thoughtful touch target sizing"
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "The primary accent (Deep Ink / Pure Canvas) is used on fewer than 10% of any given screen. Its rarity is the point. Buttons that don't need emphasis stay secondary or outlined. This creates a clear visual hierarchy where the primary action is never in doubt.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Neutrals Rule",
+        "body": "Both themes use neutrals with subtle warmth. Light mode's grays lean slightly warm (not cool blue-grays). Dark mode's blacks have minute chroma toward the accent's hue. This prevents the sterile, lifeless feel of pure achromatic scales.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inversion Continuity Rule",
+        "body": "Deep Ink in light mode becomes the secondary background in dark mode (#1a1a1a). Pure Canvas in dark mode becomes the secondary background in light mode (#f5f5f5). This creates visual rhythm across theme switches, where familiar tones appear in different roles.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Uppercase Rule",
+        "body": "Only labels use uppercase. Buttons, navigation, headings: all sentence case. Uppercase is structure, not emphasis. Overuse creates visual shouting.",
+        "section": "typography"
+      },
+      {
+        "name": "The System Font Doctrine",
+        "body": "No custom web fonts. The native system stack ensures instant rendering, optimal hinting, and platform consistency. On macOS it's SF Pro. On Windows it's Segoe UI. Both are designed for UI density and long-form reading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. Shadows appear only as a response to state (hover, focus, modal). A resting interface has almost no shadows visible, creating calm.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Blur-As-Depth Rule",
+        "body": "Depth perception comes from layered blur and transparency, not z-axis simulation through shadows. The frosted glass effect is structural, not decorative.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Deep Ink / Pure Canvas sparingly. Primary buttons, key CTAs, and critical focus states only.",
+      "Do apply backdrop-filter: blur(12px) to every glassmorphism surface with -webkit-backdrop-filter for Safari.",
+      "Do animate every state change with 150-300ms transitions using ease or ease-out curves.",
+      "Do use system font stack (-apple-system, BlinkMacSystemFont) for instant rendering.",
+      "Do test both themes with equal rigor meeting WCAG AA contrast (4.5:1 body, 3:1 large text).",
+      "Do make touch targets at least 44x44px on mobile.",
+      "Do use sentence case on buttons and navigation, uppercase only on form labels and table headers.",
+      "Do design every state: empty, loading, error, success, disabled."
+    ],
+    "donts": [
+      "Don't use side-stripe borders (colored border-left/right > 1px) as visual accents.",
+      "Don't use gradient text (background-clip: text with gradients).",
+      "Don't apply glassmorphism decoratively to every surface.",
+      "Don't use heavy shadows exceeding 0 20px 25px -5px.",
+      "Don't make the accent color the default for everything (fewer than 10% of screen).",
+      "Don't use rainbow status badges. Status is monochrome with text and subtle tonal shifts.",
+      "Don't use nested cards. Cards are for elevated content modules, not layout primitives.",
+      "Don't use numbered section markers (01, 02, 03) as default scaffolding.",
+      "Don't use cream/sand/warm tinted backgrounds. Body is near-white (#fafafa) with minimal chroma.",
+      "Don't apply letter-spacing tighter than -0.04em.",
+      "Don't ship text with contrast below WCAG AA (4.5:1 body, 3:1 large headings).",
+      "Don't reference this as 'Apple-inspired' to users. It should feel Apple without announcing it."
+    ]
+  }
+}
