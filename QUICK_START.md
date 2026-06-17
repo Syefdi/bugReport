@@ -27,12 +27,30 @@ psql -U your_username -d bug_report_db -c "\dt"
 # 1. Activate virtual environment
 source venv/bin/activate
 
-# 2. Start backend server
+# 2. (Optional) Populate with demo data for screenshots
+python seed_data.py
+
+# 3. Start backend server
 uvicorn app.main:app --reload
 
-# 3. Open browser
+# 4. Open browser
 # http://localhost:8000
 ```
+
+## Demo Users (after running seed_data.py)
+
+### Testers
+- sarah_tester / demo123
+- mike_qa / demo123  
+- lisa_test / demo123
+
+### Developers
+- john_dev / demo123
+- alice_dev / demo123
+- bob_backend / demo123
+- emma_frontend / demo123
+
+See `docs/SEED_DATA.md` for more details.
 
 ## Testing Authentication
 

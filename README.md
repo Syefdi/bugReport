@@ -7,6 +7,62 @@ A modern web-based CRUD application for managing software bug reports with compr
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)
 ![License](https://img.shields.io/badge/license-Proprietary-red.svg)
 
+## 📸 Screenshots
+
+### Glassmorphism UI Design
+
+<div align="center">
+
+#### Dashboard - Dark Theme
+![Dashboard Dark](docs/images/dashboard-dark.png)
+*Modern glassmorphism design with frosted glass effect and smooth animations*
+
+#### Dashboard - Light Theme
+![Dashboard Light](docs/images/dashboard-light.png)
+*Seamless theme switching with consistent design language*
+
+#### Bug List with Filters
+![Bug List](docs/images/bug-list.png)
+*Real-time filtering and search with glassmorphism cards*
+
+#### Create Bug Report
+![Create Bug](docs/images/create-bug.png)
+*Clean form design with file attachment support*
+
+#### Bug Detail View
+![Bug Detail](docs/images/bug-detail.png)
+*Detailed view with audit trail and attachment preview*
+
+#### File Attachment Upload
+![File Upload](docs/images/file-upload.png)
+*Drag-and-drop file upload with image preview*
+
+#### Image Viewer Modal
+![Image Viewer](docs/images/image-viewer.png)
+*Full-size image viewer with copy and download features*
+
+#### Authentication Flow
+![Login](docs/images/login.png)
+*Secure login with theme selection and mode switching*
+
+</div>
+
+### 🎬 Demo
+
+> **Note:** Add GIF or video demo here to showcase the application in action
+
+**Key Features to Capture:**
+- Theme switching animation
+- Drag-and-drop file upload
+- Real-time filtering and search
+- Status update with audit trail
+- Image viewer with copy functionality
+
+**Recommended Tools:**
+- **GIF Recording:** [ScreenToGif](https://www.screentogif.com/) (Windows), [Kap](https://getkap.co/) (Mac)
+- **Video Recording:** [OBS Studio](https://obsproject.com/) (All platforms)
+- **Screenshot:** Windows Snipping Tool, macOS Screenshot (Cmd+Shift+4)
+
 ## ✨ Features
 
 ### Core Functionality
@@ -129,6 +185,32 @@ bugReport/
 - **Session Persistence**: Stay logged in for 7 days
 
 ## Quick Start
+
+**For Demo/Screenshots:** See `docs/SEED_DATA.md` for populating database with realistic demo data.
+
+```bash
+# Clone and setup
+git clone <repository-url>
+cd bugReport
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# Setup database
+cp .env.example .env
+# Edit .env with your PostgreSQL credentials
+alembic upgrade head
+
+# (Optional) Populate demo data
+python seed_data.py
+
+# Run application
+uvicorn app.main:app --reload
+
+# Visit http://localhost:8000
+```
+
+**Demo Users:** See `docs/SEED_DATA.md` for login credentials.
 
 See `README_ATTACHMENT.md` for setting up the file attachment feature.
 
