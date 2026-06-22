@@ -90,6 +90,7 @@ async function loadBugDetail() {
 function renderBugDetail(bug) {
     document.getElementById('bug-title').textContent = bug.title;
     document.getElementById('bug-description').textContent = bug.description;
+    document.getElementById('bug-reporter').textContent = bug.reporter_name;
     document.getElementById('bug-assigned').textContent = bug.assigned_to;
     document.getElementById('bug-created').textContent = Utils.formatDate(bug.created_at);
     document.getElementById('bug-updated').textContent = Utils.formatDate(bug.updated_at);

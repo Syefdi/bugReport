@@ -21,6 +21,7 @@ class StatusEnum(str, enum.Enum):
     Status values for bug reports
     Inherits from str to ensure proper serialization
     """
-    OPEN = "Open"
-    IN_PROGRESS = "In Progress"
-    RESOLVED = "Resolved"
+    OPEN = "OPEN"
+    IN_PROGRESS = "IN_PROGRESS"
+    RESOLVED = "RESOLVED"
+    CANCELLED = "CANCELLED"

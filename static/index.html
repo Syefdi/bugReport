@@ -66,25 +66,25 @@
 
         <!-- Dashboard Statistics -->
         <div class="stats-grid" role="region" aria-label="Bug statistics">
-            <div class="stat-card">
+            <div class="stat-card clickable" data-filter-type="status" data-filter-value="OPEN" role="button" tabindex="0" aria-label="Filter by Open status">
                 <div class="stat-label">Open</div>
                 <div id="stat-open" class="stat-value" aria-live="polite">
                     <span class="loading-skeleton">...</span>
                 </div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card clickable" data-filter-type="status" data-filter-value="IN_PROGRESS" role="button" tabindex="0" aria-label="Filter by In Progress status">
                 <div class="stat-label">In Progress</div>
                 <div id="stat-in-progress" class="stat-value" aria-live="polite">
                     <span class="loading-skeleton">...</span>
                 </div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card clickable" data-filter-type="status" data-filter-value="RESOLVED" role="button" tabindex="0" aria-label="Filter by Resolved status">
                 <div class="stat-label">Resolved</div>
                 <div id="stat-resolved" class="stat-value" aria-live="polite">
                     <span class="loading-skeleton">...</span>
                 </div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card clickable" data-filter-type="severity" data-filter-value="CRITICAL" role="button" tabindex="0" aria-label="Filter by Critical severity">
                 <div class="stat-label">Critical</div>
                 <div id="stat-critical" class="stat-value" aria-live="polite">
                     <span class="loading-skeleton">...</span>
@@ -120,42 +120,22 @@
                 <!-- Severity Filter -->
                 <fieldset>
                     <legend class="form-label">Severity</legend>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label" for="severity-low">
-                            <input type="checkbox" id="severity-low" value="Low" class="severity-filter" checked>
-                            <span>Low</span>
-                        </label>
-                        <label class="checkbox-label" for="severity-medium">
-                            <input type="checkbox" id="severity-medium" value="Medium" class="severity-filter" checked>
-                            <span>Medium</span>
-                        </label>
-                        <label class="checkbox-label" for="severity-high">
-                            <input type="checkbox" id="severity-high" value="High" class="severity-filter" checked>
-                            <span>High</span>
-                        </label>
-                        <label class="checkbox-label" for="severity-critical">
-                            <input type="checkbox" id="severity-critical" value="Critical" class="severity-filter" checked>
-                            <span>Critical</span>
-                        </label>
+                    <div class="pill-group">
+                        <button type="button" class="pill-filter active severity-filter" data-value="LOW">Low</button>
+                        <button type="button" class="pill-filter active severity-filter" data-value="MEDIUM">Medium</button>
+                        <button type="button" class="pill-filter active severity-filter" data-value="HIGH">High</button>
+                        <button type="button" class="pill-filter active severity-filter" data-value="CRITICAL">Critical</button>
                     </div>
                 </fieldset>
 
                 <!-- Status Filter -->
                 <fieldset>
                     <legend class="form-label">Status</legend>
-                    <div class="checkbox-group">
-                        <label class="checkbox-label" for="status-open">
-                            <input type="checkbox" id="status-open" value="Open" class="status-filter" checked>
-                            <span>Open</span>
-                        </label>
-                        <label class="checkbox-label" for="status-in-progress">
-                            <input type="checkbox" id="status-in-progress" value="In Progress" class="status-filter" checked>
-                            <span>In Progress</span>
-                        </label>
-                        <label class="checkbox-label" for="status-resolved">
-                            <input type="checkbox" id="status-resolved" value="Resolved" class="status-filter" checked>
-                            <span>Resolved</span>
-                        </label>
+                    <div class="pill-group">
+                        <button type="button" class="pill-filter active status-filter" data-value="OPEN">Open</button>
+                        <button type="button" class="pill-filter active status-filter" data-value="IN_PROGRESS">In Progress</button>
+                        <button type="button" class="pill-filter active status-filter" data-value="RESOLVED">Resolved</button>
+                        <button type="button" class="pill-filter active status-filter" data-value="CANCELLED">Cancelled</button>
                     </div>
                 </fieldset>
             </div>

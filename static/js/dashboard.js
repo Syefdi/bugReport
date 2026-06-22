@@ -23,13 +23,13 @@ const Dashboard = {
     renderStats(stats) {
         // Update status counts
         const statusCounts = stats.by_status || {};
-        this.updateStatElement('stat-open', statusCounts['Open'] || 0);
-        this.updateStatElement('stat-in-progress', statusCounts['In Progress'] || 0);
-        this.updateStatElement('stat-resolved', statusCounts['Resolved'] || 0);
+        this.updateStatElement('stat-open', statusCounts['OPEN'] || 0);
+        this.updateStatElement('stat-in-progress', statusCounts['IN_PROGRESS'] || 0);
+        this.updateStatElement('stat-resolved', statusCounts['RESOLVED'] || 0);
 
         // Update severity counts
         const severityCounts = stats.by_severity || {};
-        this.updateStatElement('stat-critical', severityCounts['Critical'] || 0);
+        this.updateStatElement('stat-critical', severityCounts['CRITICAL'] || 0);
     },
 
     /**

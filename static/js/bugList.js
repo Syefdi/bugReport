@@ -4,8 +4,8 @@
  */
 
 let currentFilters = {
-    severity: ['Low', 'Medium', 'High', 'Critical'],
-    status: ['Open', 'In Progress', 'Resolved'],
+    severity: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+    status: ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELLED'],
     search: '',
     sort_by: 'created_at',
     sort_order: 'desc',
@@ -43,6 +43,7 @@ async function initBugList() {
     setupSearchListener();
     setupSortListeners();
     setupClearFiltersButton();
+    setupStatCardListeners();
 }
 
 /**
@@ -72,20 +73,30 @@ function loadFiltersFromURL() {
         currentFilters.sort_order = params.sort_order;
     }
     
-    // Update checkboxes
-    updateCheckboxes();
+    // Update pill buttons
+    updatePillButtons();
 }
 
 /**
- * Update checkboxes based on current filters
+ * Update pill buttons based on current filters
  */
-function updateCheckboxes() {
-    document.querySelectorAll('.severity-filter').forEach(checkbox => {
-        checkbox.checked = currentFilters.severity.includes(checkbox.value);
+function updatePillButtons() {
+    document.querySelectorAll('.severity-filter').forEach(pill => {
+        const value = pill.getAttribute('data-value');
+        if (currentFilters.severity.includes(value)) {
+            pill.classList.add('active');
+        } else {
+            pill.classList.remove('active');
+        }
     });
     
-    document.querySelectorAll('.status-filter').forEach(checkbox => {
-        checkbox.checked = currentFilters.status.includes(checkbox.value);
+    document.querySelectorAll('.status-filter').forEach(pill => {
+        const value = pill.getAttribute('data-value');
+        if (currentFilters.status.includes(value)) {
+            pill.classList.add('active');
+        } else {
+            pill.classList.remove('active');
+        }
     });
 }
 
@@ -195,33 +206,35 @@ function renderBugList(bugs) {
 }
 
 /**
- * Setup filter checkbox listeners
+ * Setup filter pill button listeners
  */
 function setupFilterListeners() {
-    document.querySelectorAll('.severity-filter').forEach(checkbox => {
-        checkbox.addEventListener('change', () => {
-            updateFiltersFromCheckboxes();
+    document.querySelectorAll('.severity-filter').forEach(pill => {
+        pill.addEventListener('click', () => {
+            pill.classList.toggle('active');
+            updateFiltersFromPills();
             loadBugList();
         });
     });
     
-    document.querySelectorAll('.status-filter').forEach(checkbox => {
-        checkbox.addEventListener('change', () => {
-            updateFiltersFromCheckboxes();
+    document.querySelectorAll('.status-filter').forEach(pill => {
+        pill.addEventListener('click', () => {
+            pill.classList.toggle('active');
+            updateFiltersFromPills();
             loadBugList();
         });
     });
 }
 
 /**
- * Update filters from checkbox state
+ * Update filters from pill button state
  */
-function updateFiltersFromCheckboxes() {
-    currentFilters.severity = Array.from(document.querySelectorAll('.severity-filter:checked'))
-        .map(cb => cb.value);
+function updateFiltersFromPills() {
+    currentFilters.severity = Array.from(document.querySelectorAll('.severity-filter.active'))
+        .map(pill => pill.getAttribute('data-value'));
     
-    currentFilters.status = Array.from(document.querySelectorAll('.status-filter:checked'))
-        .map(cb => cb.value);
+    currentFilters.status = Array.from(document.querySelectorAll('.status-filter.active'))
+        .map(pill => pill.getAttribute('data-value'));
 }
 
 /**
@@ -293,8 +306,8 @@ function setupClearFiltersButton() {
     document.getElementById('clear-filters-btn').addEventListener('click', () => {
         // Reset filters
         currentFilters = {
-            severity: ['Low', 'Medium', 'High', 'Critical'],
-            status: ['Open', 'In Progress', 'Resolved'],
+            severity: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+            status: ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELLED'],
             search: '',
             sort_by: 'created_at',
             sort_order: 'desc'
@@ -302,7 +315,7 @@ function setupClearFiltersButton() {
         
         // Update UI
         document.getElementById('search-input').value = '';
-        updateCheckboxes();
+        updatePillButtons();
         updateSortIndicators();
         
         // Reload
@@ -333,6 +346,58 @@ async function deleteBug(bugId) {
         loadBugList();
     } catch (error) {
         Utils.displayError('Failed to delete bug report: ' + error.message);
+    }
+}
+
+/**
+ * Setup stat card click listeners
+ */
+function setupStatCardListeners() {
+    document.querySelectorAll('.stat-card.clickable').forEach(card => {
+        // Click handler
+        card.addEventListener('click', () => {
+            handleStatCardClick(card);
+        });
+        
+        // Keyboard handler (Enter or Space)
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleStatCardClick(card);
+            }
+        });
+    });
+}
+
+/**
+ * Handle stat card click to filter bugs
+ * @param {HTMLElement} card - The clicked stat card
+ */
+function handleStatCardClick(card) {
+    const filterType = card.getAttribute('data-filter-type');
+    const filterValue = card.getAttribute('data-filter-value');
+    
+    if (!filterType || !filterValue) return;
+    
+    // Reset filters to show only the clicked category
+    if (filterType === 'status') {
+        currentFilters.status = [filterValue];
+        currentFilters.severity = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+    } else if (filterType === 'severity') {
+        currentFilters.severity = [filterValue];
+        currentFilters.status = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELLED'];
+    }
+    
+    // Update UI
+    updatePillButtons();
+    
+    // Reload list with new filters
+    loadBugList();
+    
+    // Scroll to bug list smoothly
+    const bugListSection = document.querySelector('.section');
+    if (bugListSection) {
+        bugListSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
 
